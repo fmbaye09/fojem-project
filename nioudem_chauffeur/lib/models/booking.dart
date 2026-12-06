@@ -63,6 +63,11 @@ class Booking {
   /// Point proposé par le passager à la place d'un arrêt du trajet.
   final ProposedStop? proposedStop;
 
+  /// Commission FOJËM sur cette réservation (réservée, ou estimée tant
+  /// qu'elle attend la réponse du chauffeur) et ce qu'il garde en espèces.
+  final double? commission;
+  final double? driverKeeps;
+
   const Booking({
     required this.id,
     required this.tripId,
@@ -85,6 +90,8 @@ class Booking {
     this.passengerLocation,
     this.apiStatus = '',
     this.reliability,
+    this.commission,
+    this.driverKeeps,
     this.proposedStop,
   });
 
@@ -172,6 +179,8 @@ class Booking {
       apiStatus: json['status'] as String? ?? '',
       reliability: _parseReliability(json['passenger_reliability']),
       proposedStop: ProposedStop.fromJson(json['proposed_stop']),
+      commission: double.tryParse('${json['commission_estimate'] ?? json['commission_amount'] ?? ''}'),
+      driverKeeps: double.tryParse('${json['driver_keeps'] ?? ''}'),
     );
   }
 
@@ -229,6 +238,8 @@ class Booking {
       apiStatus: apiStatus,
       reliability: reliability,
       proposedStop: proposedStop,
+      commission: commission,
+      driverKeeps: driverKeeps,
     );
   }
 }

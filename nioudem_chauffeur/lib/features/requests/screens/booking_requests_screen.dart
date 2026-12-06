@@ -10,7 +10,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/driver_avatar.dart';
 import '../../../core/widgets/glow.dart';
 import '../../../core/widgets/notification_bell.dart';
-import '../../../core/widgets/trip_card.dart' show formatDayLabel;
+import '../../../core/widgets/trip_card.dart' show formatDayLabel, formatFcfa;
 import '../../../core/widgets/fojem_button.dart';
 import '../../../core/widgets/stop_segment.dart';
 import '../../../models/booking.dart';
@@ -18,6 +18,7 @@ import '../../../models/trip.dart';
 import '../../../models/trip_stop.dart';
 import '../../../services/booking_repository.dart';
 import '../../../services/trip_repository.dart';
+import '../../credit/widgets/credit_sheets.dart';
 import '../widgets/proposed_stop_notice.dart';
 
 /// Demandes de réservation reçues sur un trajet (design/screens/
@@ -125,6 +126,11 @@ class _BookingRequestsScreenState extends State<BookingRequestsScreen> with Auto
     } catch (e) {
       if (!mounted) return;
       setState(() => _processingIds.remove(booking.id));
+      // Pas assez de crédit pour la commission : on propose de recharger.
+      if (e is ApiException && e.code == 'insufficient_credit') {
+        await showInsufficientCreditSheet(context, e);
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e is ApiException ? e.message : 'Échec de la mise à jour. Réessayez.')),
       );
@@ -384,6 +390,10 @@ class _RequestCardState extends State<_RequestCard> {
             ProposedStopNotice(proposal: widget.booking.proposedStop!, tripStops: widget.tripStops),
             const SizedBox(height: 12),
           ],
+          if (widget.booking.driverKeeps != null) ...[
+            _CashLine(booking: widget.booking),
+            const SizedBox(height: 10),
+          ],
           Row(
             children: [
               const Icon(Icons.event_seat_outlined, size: 18, color: AppColors.textSecondary),
@@ -599,6 +609,44 @@ class _EmptyState extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Ce que le chauffeur encaisse en espèces, et la commission prise sur son crédit.
+class _CashLine extends StatelessWidget {
+  final Booking booking;
+
+  const _CashLine({required this.booking});
+
+  @override
+  Widget build(BuildContext context) {
+    final commission = booking.commission ?? 0;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.payments_outlined, size: 18, color: AppColors.success),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              style: AppTextStyles.body.copyWith(fontSize: 14, color: AppColors.textSecondary),
+              children: [
+                const TextSpan(text: 'Vous recevrez '),
+                TextSpan(
+                  text: formatFcfa(booking.price),
+                  style: AppTextStyles.bodySemibold.copyWith(fontSize: 14, color: AppColors.textPrimary),
+                ),
+                TextSpan(
+                  text: commission > 0
+                      ? ' en espèces · commission ${formatFcfa(commission)} sur votre crédit'
+                      : ' en espèces',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

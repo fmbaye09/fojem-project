@@ -87,7 +87,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> with AutoRefr
         (hasBookingId && tripId.isNotEmpty) ||
         (tripId.isNotEmpty && (title.contains('réservation') || title.contains('reservation')));
 
-    if (type == 'chat_message' && payload['conversation_id'] != null) {
+    if (payload['screen'] == 'credit') {
+      context.push('/driver/credit');
+    } else if (type == 'chat_message' && payload['conversation_id'] != null) {
       final senderName = payload['sender_name']?.toString() ?? 'Passager';
       final senderId = payload['sender_id']?.toString();
       final convId = payload['conversation_id'].toString();

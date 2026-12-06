@@ -24,7 +24,7 @@ import 'features/profile/screens/privacy_policy_screen.dart';
 import 'features/chat/screens/conversation_list_screen.dart';
 import 'features/chat/screens/chat_screen.dart';
 import 'features/vehicle/screens/vehicle_screen.dart';
-import 'features/earnings/screens/earnings_screen.dart';
+import 'features/credit/screens/credit_screen.dart';
 import 'features/passenger_requests/screens/passenger_requests_screen.dart';
 import 'features/trips/screens/qr_scanner_screen.dart';
 import 'services/push_notification_service.dart';
@@ -159,9 +159,13 @@ GoRouter _buildRouter(AppProvider appProvider) => GoRouter(
       builder: (_, __) => const VehicleScreen(),
     ),
     GoRoute(
-      path: '/driver/earnings',
-      builder: (_, __) => const EarningsScreen(),
+      path: '/driver/credit',
+      builder: (_, state) => CreditScreen(
+        rechargeAmount: int.tryParse(state.uri.queryParameters['recharge'] ?? ''),
+      ),
     ),
+    // Ancien lien « Gains » : le crédit l'a remplacé.
+    GoRoute(path: '/driver/earnings', redirect: (_, __) => '/driver/credit'),
     GoRoute(
       path: '/driver/passenger-requests',
       builder: (_, __) => const PassengerRequestsScreen(),
@@ -202,6 +206,10 @@ class _FojemAppState extends State<FojemApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     PushNotificationService().onNotificationTap = (data) {
+      if (data['screen'] == 'credit') {
+        _router.push('/driver/credit');
+        return;
+      }
       final convId = data['conversation_id'] as String?;
       final senderName = (data['sender_name'] as String?) ?? 'Message';
       final senderId = data['sender_id'] as String?;

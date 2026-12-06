@@ -144,6 +144,11 @@ class ApiClient {
       }
     }
 
-    return ApiException(message, statusCode: response.statusCode, fieldErrors: fieldErrors);
+    return ApiException(
+      message,
+      statusCode: response.statusCode,
+      fieldErrors: fieldErrors,
+      body: body is Map<String, dynamic> ? body : null,
+    );
   }
 }

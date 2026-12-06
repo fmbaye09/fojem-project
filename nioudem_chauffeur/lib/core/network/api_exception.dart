@@ -8,7 +8,14 @@ class ApiException implements Exception {
   /// Erreurs de validation Laravel (422), champ -> liste de messages.
   final Map<String, List<String>>? fieldErrors;
 
-  const ApiException(this.message, {this.statusCode, this.fieldErrors});
+  /// Corps JSON de la réponse d'erreur, pour les champs propres à une route
+  /// (`code`, `suggested_recharge`…).
+  final Map<String, dynamic>? body;
+
+  const ApiException(this.message, {this.statusCode, this.fieldErrors, this.body});
+
+  /// Code machine renvoyé par le serveur (ex. `insufficient_credit`).
+  String? get code => body?['code'] as String?;
 
   bool get isUnauthorized => statusCode == 401;
   bool get isNetworkError => statusCode == null;

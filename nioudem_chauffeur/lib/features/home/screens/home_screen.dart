@@ -38,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> with AutoRefresh<HomeScreen> {
   bool _isLoading = true;
   bool _hasError = false;
   int _upcomingCount = 0;
-  double _monthRevenue = 0;
+  DriverCredit? _credit;
   Trip? _nextTrip;
   Vehicle? _nextTripVehicle;
 
@@ -87,18 +87,11 @@ class _HomeScreenState extends State<HomeScreen> with AutoRefresh<HomeScreen> {
           return a.departureTime.compareTo(b.departureTime);
         });
 
-      double monthRevenue = 0;
+      DriverCredit? credit;
       try {
-        final transactions = await WalletRepository().fetchTransactions();
-        monthRevenue = transactions
-            .where((t) =>
-                t.type == 'payment' &&
-                t.status == 'completed' &&
-                t.createdAt.year == now.year &&
-                t.createdAt.month == now.month)
-            .fold<double>(0, (sum, t) => sum + t.amount);
+        credit = await WalletRepository().fetchCredit();
       } catch (e) {
-        debugPrint('Wallet load ignored: $e');
+        debugPrint('Credit load ignored: $e');
       }
 
       var pending = <_PendingGroup>[];
@@ -134,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> with AutoRefresh<HomeScreen> {
         _upcomingCount = active.length;
         _nextTrip = active.isEmpty ? null : active.first;
         _nextTripVehicle = vehicle;
-        _monthRevenue = monthRevenue;
+        _credit = credit;
         _pending = pending;
         _isLoading = false;
         _hasError = false;
@@ -199,6 +192,10 @@ class _HomeScreenState extends State<HomeScreen> with AutoRefresh<HomeScreen> {
             ),
             const SizedBox(height: 16),
           ],
+          if (_credit != null && (_credit!.isEmpty || _credit!.isLow || _credit!.bonus > 0)) ...[
+            _CreditNotice(credit: _credit!),
+            const SizedBox(height: 12),
+          ],
           for (final group in _pending) ...[
             _PendingRequestsCard(group: group),
             const SizedBox(height: 12),
@@ -228,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> with AutoRefresh<HomeScreen> {
           const SizedBox(height: 10),
           _StatsCard(
             upcomingCount: _upcomingCount,
-            monthRevenue: _monthRevenue,
+            credit: _credit,
             rating: user?.rating ?? 0,
             loading: _isLoading,
           ),
@@ -519,14 +516,55 @@ class _NextTripCard extends StatelessWidget {
   }
 }
 
-/// Trajets à venir, revenu du mois et note, sur une seule carte.
+/// Crédit épuisé ou bas (le chauffeur ne pourra bientôt plus accepter de
+/// passagers), sinon le bonus de bienvenue qui lui reste.
+class _CreditNotice extends StatelessWidget {
+  final DriverCredit credit;
+
+  const _CreditNotice({required this.credit});
+
+  @override
+  Widget build(BuildContext context) {
+    final (Color bg, Color fg, IconData icon, String text) = credit.isEmpty
+        ? (AppColors.dangerSurface, AppColors.danger, Icons.block_rounded, 'Crédit épuisé : rechargez pour accepter des passagers.')
+        : credit.isLow
+            ? (AppColors.amberSurface, AppColors.amber, Icons.warning_amber_rounded, 'Crédit bientôt épuisé : ${formatFcfa(credit.available)} restants.')
+            : (
+                AppColors.brandSurface,
+                AppColors.brandText,
+                Icons.card_giftcard_rounded,
+                'Bonus de bienvenue : ${formatFcfa(credit.bonus)}, encore ${credit.bonusDaysLeft} jour${credit.bonusDaysLeft > 1 ? 's' : ''}.',
+              );
+    return Material(
+      color: bg,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => context.push('/driver/credit'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Icon(icon, color: fg),
+              const SizedBox(width: 10),
+              Expanded(child: Text(text, style: AppTextStyles.bodySemibold.copyWith(color: fg))),
+              Icon(Icons.chevron_right_rounded, color: fg),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Trajets à venir, crédit et note, sur une seule carte.
 class _StatsCard extends StatelessWidget {
   final int upcomingCount;
-  final double monthRevenue;
+  final DriverCredit? credit;
   final double rating;
   final bool loading;
 
-  const _StatsCard({required this.upcomingCount, required this.monthRevenue, required this.rating, required this.loading});
+  const _StatsCard({required this.upcomingCount, required this.credit, required this.rating, required this.loading});
 
   @override
   Widget build(BuildContext context) {
@@ -556,7 +594,7 @@ class _StatsCard extends StatelessWidget {
           children: [
             stat('$upcomingCount', upcomingCount > 1 ? 'trajets à venir' : 'trajet à venir', onTap: () => context.go('/trips')),
             const VerticalDivider(width: 1, indent: 12, endIndent: 12),
-            stat(formatFcfa(monthRevenue), 'gagnés', onTap: () => context.push('/driver/earnings')),
+            stat(credit == null ? '—' : formatFcfa(credit!.available), 'de crédit', onTap: () => context.push('/driver/credit')),
             const VerticalDivider(width: 1, indent: 12, endIndent: 12),
             stat(rating > 0 ? '★ ${rating.toStringAsFixed(1).replaceAll('.', ',')}' : '—', 'note moyenne'),
           ],

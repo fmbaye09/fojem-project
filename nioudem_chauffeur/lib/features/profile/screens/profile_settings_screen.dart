@@ -191,6 +191,13 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   onTap: () => context.push('/driver/vehicle'),
                 ),
                 ProfileMenuItem(
+                  icon: Icons.account_balance_wallet_rounded,
+                  color: AppColors.primaryGlow,
+                  title: 'Mon crédit',
+                  subtitle: 'Recharge, commissions, retraits',
+                  onTap: () => context.push('/driver/credit'),
+                ),
+                ProfileMenuItem(
                   icon: Icons.verified_user_rounded,
                   color: statusColor,
                   title: 'Vérification d\'identité',
