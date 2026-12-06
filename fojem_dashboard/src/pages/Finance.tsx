@@ -14,6 +14,7 @@ import { Pagination } from "../components/ui/Pagination";
 import { Modal } from "../components/ui/Modal";
 import { formatDateTime, formatXof } from "../lib/utils";
 import { useAuthStore } from "../store/useAuthStore";
+import { DriverCreditSection } from "../components/finance/DriverCreditSection";
 
 const TX_STATUS_TONE = { completed: "success", pending: "neutral", failed: "danger" } as const;
 
@@ -35,9 +36,11 @@ function TransactionsSection() {
         <div className="flex gap-2">
           <Select value={type} onChange={(e) => { setPage(1); setType(e.target.value); }}>
             <option value="">Tous les types</option>
-            <option value="ride_payment">Paiement trajet</option>
+            <option value="recharge">Recharge</option>
+            <option value="commission">Commission</option>
+            <option value="bonus">Bonus</option>
             <option value="payout">Retrait</option>
-            <option value="refund">Remboursement</option>
+            <option value="refund">Retrait rendu</option>
           </Select>
           <Select value={status} onChange={(e) => { setPage(1); setStatus(e.target.value); }}>
             <option value="">Tous les statuts</option>
@@ -215,11 +218,11 @@ function PayoutRequestsSection() {
         <p className="text-sm text-ink-secondary mb-4">
           {decision === "processed" ? (
             <>
-              Débite le wallet du chauffeur de <strong className="text-ink-primary">{target ? formatXof(target.amount) : ""}</strong> et
-              journalise la transaction. Refusé automatiquement si le solde est insuffisant.
+              Confirmez que <strong className="text-ink-primary">{target ? formatXof(target.amount) : ""}</strong> ont été envoyés
+              sur le Wave du chauffeur{target?.destination_ref ? ` (${target.destination_ref})` : ""}. Le montant a déjà quitté son crédit.
             </>
           ) : (
-            <>Le chauffeur sera notifié que sa demande de retrait a été rejetée.</>
+            <>Le montant revient sur le crédit du chauffeur, qui est prévenu.</>
           )}
         </p>
         {actionError && <div className="text-sm text-danger bg-danger-surface rounded-sm px-3 py-2 mb-3">{actionError}</div>}
@@ -241,10 +244,11 @@ export function Finance() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-xl font-semibold text-ink-primary">Finance</h1>
-        <p className="text-sm text-ink-secondary mt-0.5">Grand livre des transactions et demandes de retrait chauffeur.</p>
+        <p className="text-sm text-ink-secondary mt-0.5">Crédit des chauffeurs, demandes de retrait et grand livre des transactions.</p>
       </div>
-      <TransactionsSection />
+      <DriverCreditSection />
       <PayoutRequestsSection />
+      <TransactionsSection />
     </div>
   );
 }

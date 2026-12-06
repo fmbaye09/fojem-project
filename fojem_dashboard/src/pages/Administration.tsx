@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { UserPlus, Shield, Settings2, Lock } from "lucide-react";
+import { UserPlus, Shield, Lock } from "lucide-react";
 import { useApi } from "../lib/useApi";
 import { apiFetch, ApiError } from "../lib/api";
-import type { AdminUser, AdminRole, PlatformSetting } from "../types/api";
+import type { AdminUser, AdminRole } from "../types/api";
 import { Card } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
@@ -14,6 +14,7 @@ import { ErrorState } from "../components/ui/ErrorState";
 import { Modal } from "../components/ui/Modal";
 import { formatDate } from "../lib/utils";
 import { useAuthStore } from "../store/useAuthStore";
+import { CommissionSettings } from "../components/finance/CommissionSettings";
 
 function AdminUsersSection() {
   const isSuperAdmin = useAuthStore((s) => s.isSuperAdmin());
@@ -172,122 +173,16 @@ function RolesSection() {
   );
 }
 
-function PlatformSettingsSection() {
-  const canEdit = useAuthStore((s) => s.hasPermission("platform_settings", "edit"));
-  const { data, loading, error, reload } = useApi<{ data: PlatformSetting[] }>("/admin/platform-settings");
-  const [editing, setEditing] = useState<PlatformSetting | null>(null);
-  const [form, setForm] = useState({ price_per_km: "", commission_pct: "" });
-  const [busy, setBusy] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
-
-  function startEdit(s: PlatformSetting) {
-    setEditing(s);
-    setForm({ price_per_km: s.price_per_km, commission_pct: s.commission_pct });
-  }
-
-  async function submit() {
-    if (!editing) return;
-    setBusy(true);
-    setFormError(null);
-    try {
-      await apiFetch(`/admin/platform-settings/${editing.id}`, { method: "PATCH", body: form });
-      setEditing(null);
-      reload();
-    } catch (err) {
-      setFormError(err instanceof ApiError ? err.message : "Mise à jour impossible.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Card className="overflow-hidden">
-      <div className="p-4 border-b border-line">
-        <h2 className="text-sm font-semibold text-ink-primary flex items-center gap-2">
-          <Settings2 size={16} /> Paramètres tarifaires
-        </h2>
-        <p className="text-xs text-ink-secondary mt-0.5">Tarif par kilomètre et commission plateforme, par zone.</p>
-      </div>
-      {loading ? (
-        <div className="p-4">
-          <Skeleton className="h-16 rounded-sm" />
-        </div>
-      ) : error ? (
-        <ErrorState message={error} />
-      ) : !data || data.data.length === 0 ? (
-        <EmptyState icon={Settings2} title="Aucune zone tarifaire configurée" description="Aucun paramètre n'a encore été créé côté backend." />
-      ) : (
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-line text-left text-xs text-ink-muted">
-              <th className="px-4 py-2.5 font-medium">Zone</th>
-              <th className="px-4 py-2.5 font-medium">Prix / km</th>
-              <th className="px-4 py-2.5 font-medium">Commission</th>
-              {canEdit && <th className="px-4 py-2.5 font-medium text-right">Action</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {data.data.map((s) => (
-              <tr key={s.id} className="border-b border-line last:border-0">
-                <td className="px-4 py-2.5 font-medium text-ink-primary">{s.zone_name}</td>
-                <td className="px-4 py-2.5 text-ink-secondary tabular-nums">{s.price_per_km} FCFA</td>
-                <td className="px-4 py-2.5 text-ink-secondary tabular-nums">{s.commission_pct}%</td>
-                {canEdit && (
-                  <td className="px-4 py-2.5 text-right">
-                    <Button variant="secondary" onClick={() => startEdit(s)}>
-                      Modifier
-                    </Button>
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      <Modal open={!!editing} onClose={() => setEditing(null)} title={`Zone : ${editing?.zone_name ?? ""}`}>
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-ink-primary">Prix par km (FCFA)</label>
-            <Input
-              type="number"
-              value={form.price_per_km}
-              onChange={(e) => setForm({ ...form, price_per_km: e.target.value })}
-            />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-ink-primary">Commission (%)</label>
-            <Input
-              type="number"
-              value={form.commission_pct}
-              onChange={(e) => setForm({ ...form, commission_pct: e.target.value })}
-            />
-          </div>
-          {formError && <div className="text-sm text-danger bg-danger-surface rounded-sm px-3 py-2">{formError}</div>}
-          <div className="flex justify-end gap-2 mt-1">
-            <Button variant="secondary" onClick={() => setEditing(null)} disabled={busy}>
-              Annuler
-            </Button>
-            <Button onClick={submit} disabled={busy}>
-              Enregistrer
-            </Button>
-          </div>
-        </div>
-      </Modal>
-    </Card>
-  );
-}
-
 export function Administration() {
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-xl font-semibold text-ink-primary">Administration</h1>
-        <p className="text-sm text-ink-secondary mt-0.5">Comptes admin, rôles et paramètres tarifaires de la plateforme.</p>
+        <p className="text-sm text-ink-secondary mt-0.5">Comptes admin, rôles et commission FOJËM.</p>
       </div>
       <AdminUsersSection />
       <RolesSection />
-      <PlatformSettingsSection />
+      <CommissionSettings />
     </div>
   );
 }

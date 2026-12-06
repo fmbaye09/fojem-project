@@ -258,11 +258,38 @@ export interface Dispute {
   created_at: string;
 }
 
+/** Réglage de commission : le défaut, ou une zone (cercle) qui le remplace. */
 export interface PlatformSetting {
   id: string;
   zone_name: string;
   price_per_km: string;
   commission_pct: string;
+  commission_min: string;
+  commission_max: string;
+  is_default: boolean;
+  center_lat: number | null;
+  center_lng: number | null;
+  radius_km: number | null;
+}
+
+/** Crédit prépayé d'un chauffeur (GET /admin/drivers/{user}/credit). */
+export interface DriverCredit {
+  balance: number;
+  bonus: number;
+  bonus_expires_at: string | null;
+  held: number;
+  available: number;
+  withdrawable: number;
+  next_payout_at: string | null;
+}
+
+export interface WalletTransaction {
+  id: string;
+  type: string;
+  amount: string;
+  status: string;
+  external_reference: string | null;
+  created_at: string;
 }
 
 export interface Trip {
