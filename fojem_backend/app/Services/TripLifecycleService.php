@@ -54,11 +54,17 @@ class TripLifecycleService
             }
 
             // 2. Auto-close trips that were scheduled > 24 hours ago and never started
+            // Annulés comme par le chauffeur : leurs réservations confirmées
+            // sont closes et les commissions réservées rendues.
             $staleTrips = Trip::whereIn('status', [Trip::STATUS_OPEN, Trip::STATUS_FULL])
                 ->where('scheduled_at', '<=', now()->subHours(24))
-                ->update(['status' => Trip::STATUS_CANCELLED]);
+                ->get();
+            $cancellation = app(TripCancellationService::class);
+            foreach ($staleTrips as $staleTrip) {
+                $cancellation->cancel($staleTrip, 'system');
+            }
 
-            $updatedTrips += $staleTrips;
+            $updatedTrips += $staleTrips->count();
 
             // 3. Auto-expire old ride requests
             $staleRequests = RideRequest::where('status', RideRequest::STATUS_SEARCHING)

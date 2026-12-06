@@ -80,10 +80,12 @@ class AdminDriverDocumentTest extends TestCase
         $this->assertEquals(Driver::STATUS_APPROVED, $driver->verification_status);
         $this->assertNotNull($driver->verified_at);
 
-        // Une seule notification, au passage « approuvé ».
+        // Une seule notification de validation, au passage « approuvé », plus
+        // celle du bonus de bienvenue versé à ce moment-là.
         $notifications = Notification::where('user_id', $driver->user_id)->get();
-        $this->assertCount(1, $notifications);
-        $this->assertSame('approved', $notifications->first()->payload['driver_status']);
+        $this->assertCount(1, $notifications->filter(fn ($n) => ($n->payload['driver_status'] ?? null) === 'approved'));
+        $this->assertCount(1, $notifications->filter(fn ($n) => ($n->payload['screen'] ?? null) === 'credit'));
+        $this->assertSame(5000.0, (float) $driver->user->wallet->bonus_balance);
     }
 
     public function test_rejecting_a_document_sets_driver_to_rejected_with_a_reason(): void

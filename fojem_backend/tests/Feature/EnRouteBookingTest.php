@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Booking;
 use App\Models\Driver;
 use App\Models\Notification;
+use App\Models\PlatformSetting;
 use App\Models\Trip;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -112,6 +113,38 @@ class EnRouteBookingTest extends TestCase
         $this->assertEquals(2, $fresh->seats_available);
         $this->assertTrue(Notification::where('user_id', $this->driverUser->id)->where('title', '🚗 Nouveau passager en route')->exists());
         $this->assertTrue(Notification::where('user_id', $passenger->id)->where('type', Notification::TYPE_BOOKING_CONFIRMED)->exists());
+    }
+
+    public function test_a_booking_on_the_road_takes_its_commission_from_the_driver_credit(): void
+    {
+        PlatformSetting::where('is_default', true)->update(['commission_pct' => 15]);
+        Wallet::where('user_id', $this->driverUser->id)->update(['balance' => 2000]);
+        $trip = $this->startedTrip();
+
+        $booking = $this->bookFromRufisque($trip, User::factory()->create())->assertCreated()->json('booking');
+
+        $fresh = Booking::find($booking['id']);
+        $this->assertSame('held', $fresh->commission_status);
+        $this->assertGreaterThan(0, (float) $fresh->commission_amount);
+        $wallet = Wallet::where('user_id', $this->driverUser->id)->first();
+        $this->assertEquals((float) $fresh->commission_amount, (float) $wallet->held_balance);
+        $this->assertEquals(2000 - (float) $fresh->commission_amount, (float) $wallet->balance);
+    }
+
+    public function test_a_driver_without_credit_takes_no_passenger_on_the_road(): void
+    {
+        PlatformSetting::where('is_default', true)->update(['commission_pct' => 15]);
+        $trip = $this->startedTrip();
+        $passenger = User::factory()->create();
+
+        $this->searchFromRufisque($passenger)->assertOk()->assertJsonCount(0, 'trips');
+        $this->bookFromRufisque($trip, $passenger)
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Ce trajet n’accepte plus de passagers en route pour le moment. Choisissez un autre trajet.');
+
+        $this->assertSame(0, Booking::where('trip_id', $trip['id'])->count());
+        $this->assertEquals(3, Trip::find($trip['id'])->seats_available);
+        $this->assertTrue(Notification::where('user_id', $this->driverUser->id)->where('title', '💳 Passager perdu faute de crédit')->exists());
     }
 
     public function test_a_trip_without_the_option_is_not_offered(): void

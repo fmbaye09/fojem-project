@@ -51,6 +51,8 @@ class DriverVerificationService
 
         if ($becomesApproved) {
             self::createVehicleFromPendingInfo($driver);
+            // Bonus de bienvenue pour payer ses premières commissions.
+            app(WalletService::class)->grantWelcomeBonus($driver->fresh());
         }
     }
 

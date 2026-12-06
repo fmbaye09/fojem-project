@@ -31,6 +31,7 @@ class Booking extends Model
         'cancelled_at', 'no_show_at', 'reminder_sent_at',
         'passenger_lat', 'passenger_lng', 'passenger_location_at', 'share_token', 'share_expires_at',
         'proposed_stop',
+        'commission_amount', 'commission_from_bonus', 'commission_status',
     ];
 
     /** Au-delà, la position partagée par le passager n'est plus montrée. */
@@ -48,6 +49,9 @@ class Booking extends Model
     {
         return [
             'price_charged' => 'decimal:2',
+            // Commission FOJËM prise sur le crédit du chauffeur (voir WalletService).
+            'commission_amount' => 'decimal:2',
+            'commission_from_bonus' => 'decimal:2',
             'seat_numbers' => 'array',
             'has_heavy_luggage' => 'boolean',
             'confirmed_at' => 'datetime',

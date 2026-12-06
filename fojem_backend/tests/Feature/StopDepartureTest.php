@@ -6,7 +6,6 @@ use App\Models\Booking;
 use App\Models\Driver;
 use App\Models\Notification;
 use App\Models\ReputationScore;
-use App\Models\Transaction;
 use App\Models\TripStop;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -190,9 +189,7 @@ class StopDepartureTest extends TestCase
         $this->assertSame(Booking::STATUS_COMPLETED, Booking::find($fatou['id'])->status);
         $this->assertSame(Booking::STATUS_COMPLETED, Booking::find($ibou['id'])->status);
 
-        // Gains : seulement pour ceux qui ont voyagé.
-        $credited = Transaction::where('type', 'payment')->pluck('booking_id')->all();
-        $this->assertEqualsCanonicalizing([$fatou['id'], $ibou['id']], $credited);
+        // La commission de chacun est traitée dans DriverCreditTest.
 
         // L'absence compte dans la fiabilité, le trajet manqué non.
         $this->assertSame(1, ReputationScore::where('user_id', $awa['user']->id)->value('no_show_count'));

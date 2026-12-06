@@ -15,12 +15,14 @@ use Illuminate\Support\Facades\DB;
  */
 class TripCancellationService
 {
-    public function __construct(private readonly NotificationService $notifications)
-    {
+    public function __construct(
+        private readonly NotificationService $notifications,
+        private readonly WalletService $wallets,
+    ) {
     }
 
     /**
-     * @param  'driver'|'admin'  $closedBy
+     * @param  'driver'|'admin'|'system'  $closedBy
      * @return Collection<int, Booking> the bookings that were cancelled
      */
     public function cancel(Trip $trip, string $closedBy): Collection
@@ -35,6 +37,11 @@ class TripCancellationService
 
             Booking::whereIn('id', $bookings->pluck('id'))
                 ->update(['status' => Booking::STATUS_CANCELLED_DRIVER]);
+
+            // Les commissions réservées sur ces passagers sont rendues au chauffeur.
+            foreach ($bookings as $booking) {
+                $this->wallets->release($booking->setRelation('trip', $trip));
+            }
 
             return $bookings;
         });

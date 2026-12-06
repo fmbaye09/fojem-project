@@ -2,14 +2,15 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\InsufficientCreditException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Bookings\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\LuggagePhoto;
-use App\Models\PlatformSetting;
 use App\Models\RideRequest;
 use App\Models\Trip;
 use App\Models\TripStop;
+use App\Services\CommissionCalculator;
 use App\Services\NotificationService;
 use App\Services\ReputationService;
 use App\Services\StopInsertionPlanner;
@@ -31,6 +32,8 @@ class BookingController extends Controller
         private readonly ReputationService $reputation,
         private readonly TripProgressService $progress,
         private readonly StopInsertionPlanner $stopInsertion,
+        private readonly WalletService $wallets,
+        private readonly CommissionCalculator $commissions,
     ) {
     }
     /**
@@ -149,6 +152,7 @@ class BookingController extends Controller
         // The seat conflict check and the insert run under a lock on the
         // trip, so two passengers tapping the same seat at once can't both
         // get it.
+        try {
         $booking = DB::transaction(function () use ($request, $trip, $seatNumbers, $seatCount, $hasHeavyLuggage, $boarding, $alighting, $segmentPrice, $enRoute, $proposal) {
             $locked = Trip::whereKey($trip->id)->lockForUpdate()->first();
 
@@ -190,8 +194,26 @@ class BookingController extends Controller
             $booking->setPickupPoint($boarding?->lat ?? $proposal['lat'], $boarding?->lng ?? $proposal['lng']);
             $booking->save();
 
+            // Confirmée d'office : la commission est réservée tout de suite.
+            if ($enRoute) {
+                $booking->setRelation('trip', $locked);
+                $this->wallets->hold($booking);
+            }
+
             return $booking;
         });
+        } catch (InsufficientCreditException) {
+            // Seul un trajet en route confirme d'office : son chauffeur n'a plus de crédit.
+            $this->warnDriverOutOfCredit($trip, $boarding);
+
+            return response()->json([
+                'message' => 'Ce trajet n’accepte plus de passagers en route pour le moment. Choisissez un autre trajet.',
+            ], 422);
+        }
+
+        if ($enRoute) {
+            $this->wallets->alertIfLow($this->wallets->walletOfDriverFor($booking));
+        }
 
         // Enregistrement des photos de bagages si fournies
         if ($request->hasFile('luggage_photos')) {
@@ -290,6 +312,7 @@ class BookingController extends Controller
 
         $page = $query->paginate($request->integer('per_page', 20));
         $this->reputation->attachTo($page->getCollection());
+        $this->attachCommission($page->getCollection());
 
         return response()->json($page);
     }
@@ -315,6 +338,7 @@ class BookingController extends Controller
 
         $page = $query->paginate($request->integer('per_page', 20));
         $this->reputation->attachTo($page->getCollection());
+        $this->attachCommission($page->getCollection());
 
         return response()->json($page);
     }
@@ -357,6 +381,7 @@ class BookingController extends Controller
         }
 
         $inserted = null;
+        try {
         DB::transaction(function () use ($booking, $addsStop, $proposal, &$inserted) {
             $trip = Trip::where('id', $booking->trip_id)->lockForUpdate()->firstOrFail();
 
@@ -376,8 +401,24 @@ class BookingController extends Controller
             }
             $trip->save();
 
+            // Commission réservée sur le crédit du chauffeur, sur le prix final
+            // (un arrêt ajouté peut le changer). Sans crédit, rien n'est accepté.
+            $booking->setRelation('trip', $trip);
+            $this->wallets->hold($booking);
+
             $booking->fill(['status' => Booking::STATUS_CONFIRMED, 'confirmed_at' => now()])->save();
         });
+        } catch (InsufficientCreditException $e) {
+            return response()->json([
+                'message' => 'Crédit insuffisant : il faut '.$this->fcfa($e->required).' FCFA pour accepter ce passager. Rechargez au moins '.$this->fcfa($e->suggestedRecharge()).' FCFA.',
+                'code' => 'insufficient_credit',
+                'required' => $e->required,
+                'missing' => $e->missing,
+                'suggested_recharge' => $e->suggestedRecharge(),
+            ], 422);
+        }
+
+        $this->wallets->alertIfLow($this->wallets->walletOfDriverFor($booking));
 
         if ($inserted !== null && $inserted['shift_minutes'] > 0) {
             $this->notifyLaterPassengers($booking, $inserted['stop'], $inserted['shift_minutes']);
@@ -442,6 +483,7 @@ class BookingController extends Controller
         DB::transaction(function () use ($booking, $wasConfirmed, $newStatus) {
             if ($wasConfirmed) {
                 $this->releaseSeats($booking);
+                $this->wallets->release($booking);
             }
 
             $booking->update(['status' => $newStatus, 'cancelled_at' => now()]);
@@ -484,7 +526,7 @@ class BookingController extends Controller
         return response()->json(['booking' => $booking->fresh()]);
     }
 
-    public function complete(Request $request, Booking $booking, WalletService $wallets)
+    public function complete(Request $request, Booking $booking)
     {
         $this->authorizeDriverForBooking($request, $booking);
 
@@ -492,14 +534,15 @@ class BookingController extends Controller
             return response()->json(['message' => 'Seule une reservation confirmee peut etre terminee.'], 422);
         }
 
-        DB::transaction(function () use ($booking, $wallets) {
+        DB::transaction(function () use ($booking) {
             $booking->update([
                 'status' => Booking::STATUS_COMPLETED,
                 'started_at' => $booking->started_at ?? now(),
                 'completed_at' => now(),
             ]);
 
-            $this->creditDriverForBooking($booking, $wallets);
+            // Le passager a voyagé : la commission réservée est prélevée.
+            $this->wallets->capture($booking);
         });
 
         // Notify the passenger the trip is done
@@ -568,6 +611,7 @@ class BookingController extends Controller
 
         DB::transaction(function () use ($booking) {
             $this->releaseSeats($booking);
+            $this->wallets->release($booking);
             $booking->update(['status' => Booking::STATUS_NO_SHOW, 'no_show_at' => now()]);
         });
 
@@ -653,39 +697,37 @@ class BookingController extends Controller
     }
 
     /**
-     * Credits the driver's wallet for a just-completed booking, net of the
-     * applicable zone commission, via WalletService (the only allowed
-     * write path into wallets.balance - never duplicated here).
-     *
-     * There is no geo-zone <-> trip linkage anywhere in the schema yet
-     * (platform_settings.zone_name is a free-text label; trips carry no
-     * zone_id/zone reference), so as a documented simplification we use
-     * the commission_pct of the first platform_settings row found, and
-     * default to a 0% commission - crediting the driver the full
-     * price_charged - when no platform_settings row exists at all, rather
-     * than failing the completion transaction over missing pricing
-     * config.
+     * Commission de chaque réservation vue par le chauffeur : celle réservée
+     * une fois acceptée, sinon une estimation, et ce qu'il garde en espèces.
      */
-    private function creditDriverForBooking(Booking $booking, WalletService $wallets): void
+    private function attachCommission($bookings): void
     {
-        $driver = $booking->trip->driverProfile;
-        $wallet = $driver?->user?->wallet;
-
-        if (! $wallet) {
-            return;
+        foreach ($bookings as $booking) {
+            $commission = $booking->commission_amount !== null
+                ? (float) $booking->commission_amount
+                : $this->commissions->forBooking($booking);
+            $booking->setAttribute('commission_estimate', $commission);
+            $booking->setAttribute('driver_keeps', max(0, (float) $booking->price_charged - $commission));
         }
+    }
 
-        $commissionPct = (float) (PlatformSetting::query()->value('commission_pct') ?? 0);
-        $net = bcmul((string) $booking->price_charged, (string) (1 - $commissionPct / 100), 2);
+    /** Un passager n'a pas pu monter en route faute de crédit : le chauffeur est prévenu. */
+    private function warnDriverOutOfCredit(Trip $trip, ?TripStop $boarding): void
+    {
+        $driverUser = $trip->driverProfile?->user;
+        if ($driverUser) {
+            $this->notifications->system(
+                $driverUser,
+                '💳 Passager perdu faute de crédit',
+                'Un passager voulait monter'.($boarding ? " à {$boarding->name}" : '').', mais votre crédit ne couvre pas la commission. Rechargez pour accepter les passagers en route.',
+                ['screen' => 'credit', 'trip_id' => $trip->id],
+            );
+        }
+    }
 
-        $wallets->credit(
-            $wallet,
-            'payment',
-            (float) $net,
-            'wallet',
-            'booking_payment:'.$booking->id,
-            $booking->id,
-        );
+    private function fcfa(float $amount): string
+    {
+        return number_format($amount, 0, ',', "\u{00A0}");
     }
 
     /**

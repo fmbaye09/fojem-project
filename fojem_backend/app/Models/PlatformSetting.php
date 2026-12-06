@@ -11,13 +11,22 @@ class PlatformSetting extends Model
 {
     use HasUuids, SoftDeletes;
 
-    protected $fillable = ['zone_name', 'price_per_km', 'commission_pct', 'updated_by_admin_id'];
+    protected $fillable = [
+        'zone_name', 'price_per_km', 'commission_pct', 'updated_by_admin_id',
+        'is_default', 'commission_min', 'commission_max', 'center_lat', 'center_lng', 'radius_km',
+    ];
 
     protected function casts(): array
     {
         return [
             'price_per_km' => 'decimal:2',
             'commission_pct' => 'decimal:2',
+            'commission_min' => 'decimal:2',
+            'commission_max' => 'decimal:2',
+            'center_lat' => 'float',
+            'center_lng' => 'float',
+            'radius_km' => 'float',
+            'is_default' => 'boolean',
         ];
     }
 

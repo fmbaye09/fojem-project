@@ -127,6 +127,7 @@ class DatabaseSeeder extends Seeder
             ['user_id' => $driverUser->id],
             ['verification_status' => Driver::STATUS_APPROVED, 'verified_at' => now(), 'average_rating' => 4.8, 'total_trips_completed' => 12]
         );
+        app(\App\Services\WalletService::class)->grantWelcomeBonus($driver->fresh());
 
         $vehicle = Vehicle::firstOrCreate(
             ['plate_number' => 'DK-2024-AB'],

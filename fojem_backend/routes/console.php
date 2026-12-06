@@ -4,6 +4,7 @@ use App\Models\OtpCode;
 use App\Services\MeetingPlaceImporter;
 use App\Services\TripLifecycleService;
 use App\Services\TripReminderService;
+use App\Services\WalletService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -41,3 +42,11 @@ Schedule::command('fojem:import-meeting-places')->monthlyOn(1, '03:30')->without
 
 // Codes de connexion de plus d'un jour.
 Schedule::command('model:prune', ['--model' => [OtpCode::class]])->dailyAt('04:00');
+
+Artisan::command('fojem:credit-bonuses', function (WalletService $wallets) {
+    $reminded = $wallets->remindExpiringBonuses();
+    $expired = $wallets->expireBonuses();
+    $this->info("Bonus : {$reminded} rappel(s), {$expired} expiré(s).");
+})->purpose('Prévient avant la fin des bonus de bienvenue et retire ceux qui ont expiré');
+
+Schedule::command('fojem:credit-bonuses')->hourly()->withoutOverlapping();

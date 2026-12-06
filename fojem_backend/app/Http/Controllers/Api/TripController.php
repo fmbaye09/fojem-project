@@ -271,14 +271,15 @@ class TripController extends Controller
 
         $trips = Trip::query()
             ->withLatLng()
-            ->with('vehicle', 'driverProfile.user')
+            ->with('vehicle', 'driverProfile.user.wallet')
             ->whereIn('id', array_column($rows, 'trip_id'))
             ->get()
             ->keyBy('id');
 
         $progress = app(TripProgressService::class);
+        $commissions = app(\App\Services\CommissionCalculator::class);
         $results = collect($rows)
-            ->map(function ($row) use ($trips, $progress) {
+            ->map(function ($row) use ($trips, $progress, $commissions) {
                 $trip = $trips->get($row->trip_id);
                 if (! $trip) {
                     return null;
@@ -289,6 +290,14 @@ class TripController extends Controller
                 $enRoute = $trip->status === Trip::STATUS_IN_PROGRESS;
                 if ($enRoute && ! $progress->canBoardEnRoute($trip, $boarding)) {
                     return null;
+                }
+                // Une réservation en route est confirmée d'office : le chauffeur
+                // doit pouvoir en payer la commission.
+                if ($enRoute) {
+                    $credit = $trip->driverProfile?->user?->wallet?->spendable() ?? 0.0;
+                    if ($credit < $commissions->minimumFor($trip)) {
+                        return null;
+                    }
                 }
                 $trip->setAttribute('match', [
                     'boarding_stop' => $boarding,
@@ -476,9 +485,6 @@ class TripController extends Controller
                 ->get();
             $passengers = $bookings->pluck('passenger')->filter()->all();
 
-            $commissionPct = (float) (PlatformSetting::query()->value('commission_pct') ?? 0);
-            $wallet = $trip->driverProfile?->user?->wallet;
-
             foreach ($bookings as $b) {
                 if ($b->started_at === null && isset($notBoarded[$b->id])) {
                     // Absent seulement si le chauffeur l'a attendu jusqu'au bout.
@@ -487,6 +493,8 @@ class TripController extends Controller
                     $b->update($absent
                         ? ['status' => Booking::STATUS_NO_SHOW, 'no_show_at' => now()]
                         : ['status' => Booking::STATUS_MISSED]);
+                    // Pas venu : la commission réservée est rendue au chauffeur.
+                    $wallets->release($b);
                     $notOnBoard[] = ['booking' => $b, 'stop' => $stop, 'absent' => $absent];
 
                     continue;
@@ -498,17 +506,8 @@ class TripController extends Controller
                     'completed_at' => now(),
                 ]);
 
-                if ($wallet) {
-                    $net = bcmul((string) $b->price_charged, (string) (1 - $commissionPct / 100), 2);
-                    $wallets->credit(
-                        $wallet,
-                        'payment',
-                        (float) $net,
-                        'wallet',
-                        'booking_payment:'.$b->id,
-                        $b->id,
-                    );
-                }
+                // A voyagé : la commission réservée est prélevée.
+                $wallets->capture($b);
 
                 if ($b->passenger) {
                     $notifications->bookingCompleted($b->passenger, [

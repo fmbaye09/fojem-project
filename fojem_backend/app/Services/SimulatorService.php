@@ -69,6 +69,8 @@ class SimulatorService
                     'seat_count' => max(1, min($seats, 15)),
                     'is_active' => true,
                 ])->id;
+                // Comme un vrai chauffeur validé : de quoi payer ses commissions.
+                app(WalletService::class)->grantWelcomeBonus($driver->fresh());
             }
 
             return [

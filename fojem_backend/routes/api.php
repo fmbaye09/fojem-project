@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\Admin\AdminUserController;
 use App\Http\Controllers\Api\Admin\DisputeController as AdminDisputeController;
 use App\Http\Controllers\Api\Admin\DriverController as AdminDriverController;
 use App\Http\Controllers\Api\Admin\OverviewController;
+use App\Http\Controllers\Api\Admin\DriverCreditController;
 use App\Http\Controllers\Api\Admin\PayoutRequestController;
 use App\Http\Controllers\Api\Admin\PlatformSettingController;
 use App\Http\Controllers\Api\Admin\SimulatorController;
@@ -232,6 +233,16 @@ Route::prefix('admin')->group(function () {
             ->get('platform-settings', [PlatformSettingController::class, 'index']);
         Route::patch('platform-settings/{platformSetting}', [PlatformSettingController::class, 'update'])
             ->middleware('admin.permission:platform_settings,edit');
+        Route::middleware('admin.permission:platform_settings,edit')->group(function () {
+            Route::post('platform-settings', [PlatformSettingController::class, 'store']);
+            Route::delete('platform-settings/{platformSetting}', [PlatformSettingController::class, 'destroy']);
+        });
+
+        // Crédit prépayé des chauffeurs : consultation et recharge manuelle.
+        Route::middleware('admin.permission:transactions,view')
+            ->get('drivers/{user}/credit', [DriverCreditController::class, 'show']);
+        Route::post('drivers/{user}/credit', [DriverCreditController::class, 'credit'])
+            ->middleware('admin.permission:payout_requests,edit');
 
         // Simulateur du dashboard : local uniquement (404 ailleurs).
         Route::middleware(['simulator', 'admin.permission:simulator,edit'])->prefix('simulator')->group(function () {

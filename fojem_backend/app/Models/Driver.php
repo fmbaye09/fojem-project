@@ -21,6 +21,7 @@ class Driver extends Model
         'average_rating', 'total_trips_completed',
         'pending_vehicle_brand', 'pending_vehicle_model', 'pending_vehicle_color',
         'pending_vehicle_plate_number', 'pending_vehicle_seat_count',
+        'welcome_bonus_at', 'welcome_bonus_plate',
     ];
 
     protected $appends = [
@@ -44,6 +45,7 @@ class Driver extends Model
             'verified_at' => 'datetime',
             'average_rating' => 'float',
             'total_trips_completed' => 'integer',
+            'welcome_bonus_at' => 'datetime',
         ];
     }
 
