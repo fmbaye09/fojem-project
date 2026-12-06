@@ -28,6 +28,8 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PlaceSearchController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ReviewController;
+use App\Http\Controllers\Api\PayoutController;
+use App\Http\Controllers\Api\RechargeController;
 use App\Http\Controllers\Api\RideRequestController;
 use App\Http\Controllers\Api\SosAlertController;
 use App\Http\Controllers\Api\TripController;
@@ -58,6 +60,9 @@ Route::prefix('auth')->group(function () {
         Route::post('become-driver', [AuthController::class, 'becomeDriver']);
     });
 });
+
+// Notification de paiement de l'intermédiaire (recharge du crédit chauffeur).
+Route::middleware('throttle:60,1')->post('payments/{provider}/callback', [RechargeController::class, 'callback']);
 
 // Public trip search does not require auth so both apps can show results
 // before login, but every other trip/booking action does.
@@ -123,6 +128,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('wallet', [WalletController::class, 'show']);
     Route::get('wallet/transactions', [WalletController::class, 'transactions']);
+    // Crédit prépayé du chauffeur : recharge par Wave et retrait.
+    Route::middleware('throttle:20,1')->group(function () {
+        Route::post('wallet/recharges', [RechargeController::class, 'store']);
+        Route::post('wallet/payouts', [PayoutController::class, 'store']);
+    });
+    Route::get('wallet/recharges/{recharge}', [RechargeController::class, 'show']);
+    Route::get('wallet/payouts', [PayoutController::class, 'index']);
 
     Route::post('reviews', [ReviewController::class, 'store']);
 

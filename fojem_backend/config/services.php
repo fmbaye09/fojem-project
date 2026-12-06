@@ -39,6 +39,13 @@ return [
         'server_key' => env('FCM_SERVER_KEY'),
     ],
 
+    // Recharges du crédit chauffeur. « fake » : page de paiement simulée,
+    // seulement en local. PayTech ou PayDunya se brancheront ici ; sans
+    // fournisseur, la recharge dans l'appli répond « bientôt disponible ».
+    'payments' => [
+        'driver' => env('PAYMENT_DRIVER', 'fake'),
+    ],
+
     // Codes de connexion des clients. « log » : aucun envoi, le code est
     // écrit dans le journal (et renvoyé à l'appli en local). Les envois par
     // WhatsApp et SMS se brancheront ici. OTP_TEST_NUMBERS donne un code

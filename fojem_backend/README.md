@@ -290,40 +290,45 @@ d'un cache local cote client.
 | GET | `/bookings/mine` | Reservations du passager connecte. |
 | GET | `/bookings/received?status?` | Toutes les reservations sur tous les trajets du chauffeur connecte (tableau de bord global). Necessite un profil `drivers`. |
 | GET | `/bookings/{booking}` | Detail d'une reservation. Uniquement le passager ou le chauffeur du trajet concerne (403 sinon). |
-| POST | `/bookings/{booking}/accept` | Le chauffeur accepte : decremente `seats_available` (transaction verrouillee). |
+| POST | `/bookings/{booking}/accept` | Le chauffeur accepte : decremente `seats_available` et reserve la commission sur son credit (transaction verrouillee). 422 `code: insufficient_credit` si son credit ne la couvre pas. |
 | POST | `/bookings/{booking}/reject` | Le chauffeur refuse. |
 | POST | `/bookings/{booking}/cancel` | Passager ou chauffeur annule (restitue le siege si c'etait confirme). |
-| POST | `/bookings/{booking}/complete` | Le chauffeur marque le trajet termine. Credite automatiquement le wallet du chauffeur (voir "Credit automatique du wallet chauffeur" ci-dessous). |
+| POST | `/bookings/{booking}/complete` | Le chauffeur marque le trajet termine : la commission reservee est prelevee (voir "Credit prepaye du chauffeur" ci-dessous). |
 
 Voir aussi `GET /trips/{trip}/bookings` ci-dessus pour les reservations
 d'un trajet precis.
 
-#### Credit automatique du wallet chauffeur
+#### Credit prepaye du chauffeur
 
-Quand `POST /bookings/{booking}/complete` fait passer une reservation a
-`completed`, `BookingController::complete()` credite dans la meme
-transaction DB le wallet du chauffeur via `WalletService::credit()`
-(seul point d'ecriture autorise sur `wallets.balance` — jamais de logique
-de credit dupliquee ailleurs). Le montant credite est `price_charged`
-moins la commission de zone (`platform_settings.commission_pct`), avec
-`idempotency_key = "booking_payment:{booking_id}"` (donc rejouable sans
-double credit).
+Les passagers paient le chauffeur en especes : FOJËM preleve sa commission
+sur un credit que le chauffeur recharge (`WalletService`, seul point
+d'ecriture des portefeuilles, et `CommissionCalculator`).
 
-**Simplification documentee** : il n'existe aujourd'hui aucun lien
-zone <-> trajet dans le schema (`platform_settings.zone_name` est un
-simple libelle texte libre, les trajets ne portent pas de `zone_id`). En
-l'absence de ce lien, le backend applique le `commission_pct` de la
-**premiere ligne `platform_settings` trouvee**, et **0% de commission par
-defaut si aucune ligne `platform_settings` n'existe** (le chauffeur est
-alors credite du `price_charged` integral) plutot que de faire echouer la
-completion de la reservation. A affiner le jour ou un vrai decoupage par
-zone geographique existera.
+- Commission par place : `commission_pct` du prix de la portion du
+  passager, arrondie a 25 FCFA, entre `commission_min` et `commission_max`
+  (15 %, 100 et 1 000 FCFA par defaut). Reglage par defaut + zones (cercle
+  `center_lat/lng` + `radius_km`) dans `platform_settings` ; la plus petite
+  zone qui contient le depart du trajet l'emporte.
+- Reservee a l'acceptation (ou a la reservation en route), prelevee en fin
+  de trajet si le passager a voyage, rendue s'il ne voyage pas
+  (annulation, absence, manque, trajet annule).
+- `wallets.balance` = credit recharge (retirable), `bonus_balance` = bonus
+  de bienvenue (5 000 FCFA, 1 mois, utilise en premier, non retirable),
+  `held_balance` = commissions reservees.
+- Recharge par Wave via un intermediaire (`PAYMENT_DRIVER` ; `fake` = page
+  de paiement simulee en local). Retrait : 1 par semaine, 2 000 FCFA
+  minimum, debite a la demande, rendu si l'admin refuse.
 
 ### Wallet, avis, SOS, litiges
 
 | Methode | URL | Description |
 |---|---|---|
-| GET | `/wallet` | Solde du wallet de l'utilisateur connecte. |
+| GET | `/wallet` | Credit du chauffeur : `credit.balance, bonus, bonus_expires_at, held, available, withdrawable, next_payout_at, min_recharge, min_payout, commission`. |
+| POST | `/wallet/recharges` | Body: `amount` (>= 2 000). Retourne `{ recharge, checkout_url }` ; 503 `recharge_unavailable` sans intermediaire. |
+| GET | `/wallet/recharges/{recharge}` | Statut d'une recharge (`pending`, `paid`, `failed`). |
+| POST | `/payments/{provider}/callback` | Notification signee de l'intermediaire (publique). |
+| GET | `/wallet/payouts` | Retraits du chauffeur. |
+| POST | `/wallet/payouts` | Body: `amount, phone_number` (numero Wave). Un par semaine. |
 | GET | `/wallet/transactions` | Historique paginee des transactions. |
 | POST | `/reviews` | Note un booking `completed`. Body: `booking_id, punctuality_rating, driving_rating?, communication_rating, safety_rating, comment?`. Recalcule `drivers.average_rating` si la note concerne un chauffeur. |
 | POST | `/sos-alerts` | Declenche une alerte SOS. Body: `lat, lng, booking_id?`. |
