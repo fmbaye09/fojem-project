@@ -187,11 +187,20 @@ class RouteTimeline extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: 48,
+                  width: 56,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(stops[i].time, style: AppTextStyles.bodyLargeSemibold.copyWith(fontWeight: FontWeight.w800)),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          stops[i].time,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: AppTextStyles.bodyLargeSemibold.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
                       if (i == 0 && duration != null && stops.length > 1) ...[
                         const Spacer(),
                         Text(duration!, style: AppTextStyles.caption.copyWith(fontSize: 11)),

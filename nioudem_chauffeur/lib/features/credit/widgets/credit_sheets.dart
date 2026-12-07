@@ -265,6 +265,12 @@ Future<void> showInfoSheet(BuildContext context, {required String title, require
   );
 }
 
+/// Le message du serveur commence par « Crédit insuffisant : », déjà en titre.
+String _withoutTitle(String message) {
+  final rest = message.replaceFirst(RegExp(r'^Crédit insuffisant\s*:\s*'), '');
+  return rest.isEmpty ? message : rest[0].toUpperCase() + rest.substring(1);
+}
+
 /// Acceptation refusée faute de crédit : explique et propose de recharger.
 Future<void> showInsufficientCreditSheet(BuildContext context, ApiException error) {
   final suggested = int.tryParse('${error.body?['suggested_recharge'] ?? ''}');
@@ -278,7 +284,11 @@ Future<void> showInsufficientCreditSheet(BuildContext context, ApiException erro
           const SizedBox(height: 12),
           Text('Crédit insuffisant', style: AppTextStyles.title1, textAlign: TextAlign.center),
           const SizedBox(height: 8),
-          Text(error.message, style: AppTextStyles.bodyLarge, textAlign: TextAlign.center),
+          Text(
+            _withoutTitle(error.message),
+            style: AppTextStyles.bodyLarge,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 20),
           GlowButton(
             label: 'Recharger mon crédit',
