@@ -80,7 +80,7 @@ void main() {
 
     // Espaces insécables : le montant et « FCFA » restent sur une ligne.
     expect(find.text('3 000 FCFA'), findsOneWidget);
-    expect(find.text('à 1,2 km'), findsOneWidget);
+    expect(find.textContaining('à 1,2 km'), findsOneWidget);
   });
 
   testWidgets('onboarding renders its three slides', (tester) async {

@@ -239,22 +239,26 @@ class RouteTimeline extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.bodyLargeSemibold,
                         ),
+                        // Icône dans le texte : même très à l'étroit, la ligne
+                        // se coupe avec « … » au lieu de déborder.
                         if (stops[i].hint != null)
-                          Row(
-                            children: [
-                              if (stops[i].hintIcon != null) ...[
-                                Icon(stops[i].hintIcon, size: 14, color: AppColors.textSecondary),
-                                const SizedBox(width: 3),
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                if (stops[i].hintIcon != null)
+                                  WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(right: 3),
+                                      child: Icon(stops[i].hintIcon, size: 14, color: AppColors.textSecondary),
+                                    ),
+                                  ),
+                                TextSpan(text: stops[i].hint!),
                               ],
-                              Flexible(
-                                child: Text(
-                                  stops[i].hint!,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.caption,
-                                ),
-                              ),
-                            ],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.caption,
                           ),
                       ],
                     ),
