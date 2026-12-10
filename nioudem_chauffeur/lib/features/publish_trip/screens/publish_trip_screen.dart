@@ -449,6 +449,7 @@ class _PublishTripScreenState extends State<PublishTripScreen> {
             _PointSlot.intermediate => 'Arrêt sur la route',
           },
           initial: current,
+          suggestNearbyPoints: slot == _PointSlot.origin,
         ),
       ),
     );

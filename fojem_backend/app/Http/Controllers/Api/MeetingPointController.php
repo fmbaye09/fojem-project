@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\MeetingPlace;
 use App\Models\Trip;
 use App\Services\MeetingPointSuggester;
 use App\Services\StopInsertionPlanner;
@@ -15,6 +16,11 @@ use Illuminate\Http\Request;
 class MeetingPointController extends Controller
 {
     private const MAX_POINTS = 12;
+
+    /** Au-delà, ce n'est plus « près de lui » : on ne propose rien. */
+    private const NEARBY_RADIUS_METERS = 15000;
+
+    private const NEARBY_LIMIT = 4;
 
     /**
      * Arrêts à suggérer sur la route du chauffeur. `points` : départ, arrêts
@@ -41,6 +47,40 @@ class MeetingPointController extends Controller
         }
 
         return response()->json(['suggestions' => $suggester->suggest($points)]);
+    }
+
+    /**
+     * Points FOJËM conseillés les plus proches d'une position, pour les
+     * proposer en tête du choix d'un départ. Aucun n'est obligatoire.
+     */
+    public function nearby(Request $request)
+    {
+        $data = $request->validate([
+            'lat' => ['required', 'numeric', 'between:-90,90'],
+            'lng' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+        $here = 'ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography';
+        $bindings = [(float) $data['lng'], (float) $data['lat']];
+
+        $points = MeetingPlace::query()
+            ->select(['id', 'name', 'address', 'lat', 'lng'])
+            ->selectRaw("ST_Distance(location_geom, {$here}) AS distance_m", $bindings)
+            ->where('kind', MeetingPlace::KIND_FOJEM)
+            ->whereRaw("ST_DWithin(location_geom, {$here}, ?)", [...$bindings, self::NEARBY_RADIUS_METERS])
+            ->orderByRaw("location_geom <-> {$here}", $bindings)
+            ->limit(self::NEARBY_LIMIT)
+            ->get();
+
+        return response()->json([
+            'points' => $points->map(fn (MeetingPlace $point) => [
+                'id' => $point->id,
+                'name' => $point->name,
+                'hint' => $point->address,
+                'lat' => $point->lat,
+                'lng' => $point->lng,
+                'distance_m' => (int) round((float) $point->distance_m),
+            ])->values(),
+        ]);
     }
 
     /**

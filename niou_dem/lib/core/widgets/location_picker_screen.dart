@@ -312,6 +312,8 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
     switch (kind) {
       case PlaceKind.city:
         return Icons.location_city_rounded;
+      case PlaceKind.fojemPoint:
+        return Icons.verified_rounded;
       case PlaceKind.busStation:
         return Icons.directions_bus_rounded;
       case PlaceKind.toll:

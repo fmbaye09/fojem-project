@@ -101,6 +101,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('trips/{trip}/bookings', [BookingController::class, 'forTrip']);
     // Recherche de lieu au fil de la frappe (les applis attendent 400 ms).
     Route::middleware('throttle:90,1')->get('places/search', [PlaceSearchController::class, 'search']);
+    Route::middleware('throttle:60,1')->get('meeting-points/nearby', [MeetingPointController::class, 'nearby']);
     Route::middleware('throttle:20,1')->group(function () {
         Route::get('meeting-points/suggestions', [MeetingPointController::class, 'suggestions']);
         Route::get('trips/{trip}/stop-proposal', [MeetingPointController::class, 'preview']);

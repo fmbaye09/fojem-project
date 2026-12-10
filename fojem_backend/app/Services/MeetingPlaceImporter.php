@@ -34,7 +34,10 @@ class MeetingPlaceImporter
             MeetingPlace::updateOrCreate(['osm_id' => $place['osm_id']], $place);
             $ids[] = $place['osm_id'];
         }
-        $removed = MeetingPlace::whereNotIn('osm_id', $ids)->delete();
+        // Les points FOJËM conseillés ne viennent pas d'OpenStreetMap : on les garde.
+        $removed = MeetingPlace::whereNotIn('osm_id', $ids)
+            ->where('kind', '!=', MeetingPlace::KIND_FOJEM)
+            ->delete();
 
         return ['imported' => count($ids), 'removed' => $removed];
     }

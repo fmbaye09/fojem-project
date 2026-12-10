@@ -22,8 +22,8 @@ class PlaceSearchController extends Controller
     private const FROM = "àâäáãåçéèêëíìîïñóòôöõúùûüýÿ-'’";
     private const TO = 'aaaaaaceeeeiiiinooooouuuuyy   ';
 
-    /** Ordre d'affichage à pertinence égale : les vrais lieux de départ d'abord. */
-    private const KIND_RANK = "CASE kind WHEN 'gare_routiere' THEN 0 WHEN 'peage' THEN 1 WHEN 'rond_point' THEN 2 ELSE 3 END";
+    /** Ordre d'affichage à pertinence égale : points FOJËM conseillés, puis les vrais lieux de départ. */
+    private const KIND_RANK = "CASE kind WHEN 'point_fojem' THEN 0 WHEN 'gare_routiere' THEN 1 WHEN 'peage' THEN 2 WHEN 'rond_point' THEN 3 ELSE 4 END";
 
     public function search(Request $request)
     {

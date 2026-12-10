@@ -7,12 +7,16 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Lieu de rendez-vous connu d'OpenStreetMap (OverpassService), suggéré aux
- * chauffeurs qui publient un trajet passant à côté.
+ * Lieu de rendez-vous : connu d'OpenStreetMap (OverpassService), ou point
+ * FOJËM conseillé (FojemPointLoader). Suggéré aux chauffeurs qui publient un
+ * trajet passant à côté.
  */
 class MeetingPlace extends Model
 {
     use HasGeoPoints, HasUuids;
+
+    /** Point de départ conseillé par FOJËM, jamais obligatoire. */
+    public const KIND_FOJEM = 'point_fojem';
 
     protected $fillable = ['osm_id', 'kind', 'name', 'address', 'lat', 'lng'];
 

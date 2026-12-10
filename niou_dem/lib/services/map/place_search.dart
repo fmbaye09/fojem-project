@@ -9,7 +9,7 @@ import 'map_service.dart';
 import 'osm_map_service.dart';
 
 /// Nature d'un lieu proposé, pour son icône et son sous-titre.
-enum PlaceKind { city, busStation, toll, roundabout, fuelStation, address, recent }
+enum PlaceKind { city, fojemPoint, busStation, toll, roundabout, fuelStation, address, recent }
 
 /// Lieu proposé dans la recherche d'adresse.
 class PlaceSuggestion {
@@ -102,12 +102,18 @@ class PlaceSearch {
             final kind = _kindOf(place['kind'] as String?);
             final name = (place['name'] as String? ?? '').trim();
             final address = (place['address'] as String?)?.trim();
-            final where = address != null && address.contains(',') ? address.split(',').last.trim() : null;
+            // Point FOJËM : l'adresse dit où s'arrêter (« Station Shell · … »).
+            final where = kind == PlaceKind.fojemPoint
+                ? address
+                : address != null && address.contains(',')
+                    ? address.split(',').last.trim()
+                    : null;
             return PlaceSuggestion(
               location: GeoLocation(
                 lat: (place['lat'] as num).toDouble(),
                 lng: (place['lng'] as num).toDouble(),
-                address: address == null || address.isEmpty ? name : address,
+                // Un point FOJËM se nomme lui-même : c'est ce que verront les passagers.
+                address: kind == PlaceKind.fojemPoint || address == null || address.isEmpty ? name : address,
                 locality: name,
               ),
               title: name,
@@ -142,6 +148,8 @@ class PlaceSearch {
 
   static PlaceKind _kindOf(String? kind) {
     switch (kind) {
+      case 'point_fojem':
+        return PlaceKind.fojemPoint;
       case 'gare_routiere':
         return PlaceKind.busStation;
       case 'peage':
@@ -157,6 +165,8 @@ class PlaceSearch {
 
   static String _kindLabel(PlaceKind kind) {
     switch (kind) {
+      case PlaceKind.fojemPoint:
+        return 'Point FOJËM conseillé';
       case PlaceKind.busStation:
         return 'Gare routière';
       case PlaceKind.toll:

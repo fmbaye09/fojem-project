@@ -1,0 +1,274 @@
+[
+  {
+    "ref": "fojem/colobane",
+    "name": "Colobane – station Oilibya",
+    "city": "Dakar",
+    "hint": "Station Oilibya au rond-point · départs vers Thiès",
+    "lat": 14.69768,
+    "lng": -17.44339
+  },
+  {
+    "ref": "fojem/gare-ter-dakar",
+    "name": "Gare TER Dakar – parking voyageurs",
+    "city": "Dakar",
+    "hint": "Parking voyageurs de la gare TER, ouvert 24 h/24",
+    "lat": 14.67634,
+    "lng": -17.43429
+  },
+  {
+    "ref": "fojem/liberte-5",
+    "name": "Liberté 5 – station Shell",
+    "city": "Dakar",
+    "hint": "Station Shell Liberté 5 · terminus Dem Dikk vers Touba, Saint-Louis, Kaolack",
+    "lat": 14.72279,
+    "lng": -17.45796
+  },
+  {
+    "ref": "fojem/rond-point-liberte-6",
+    "name": "Rond-point Liberté 6 – TotalEnergies",
+    "city": "Dakar",
+    "hint": "Station TotalEnergies",
+    "lat": 14.7283,
+    "lng": -17.45678
+  },
+  {
+    "ref": "fojem/patte-d-oie",
+    "name": "Patte d'Oie – station Total",
+    "city": "Dakar",
+    "hint": "Station Total · marché, gare routière et pôle BRT Grand Médine",
+    "lat": 14.74749,
+    "lng": -17.44464
+  },
+  {
+    "ref": "fojem/case-bi",
+    "name": "Case Bi – station Total",
+    "city": "Dakar",
+    "hint": "Station Total Case Bi · « Arrêt clandos » déjà connu",
+    "lat": 14.75609,
+    "lng": -17.42925
+  },
+  {
+    "ref": "fojem/baux-maraichers",
+    "name": "Baux Maraîchers – station Total Icotaf",
+    "city": "Dakar",
+    "hint": "Station Total Icotaf, à 450 m de la gare routière",
+    "lat": 14.74368,
+    "lng": -17.39899
+  },
+  {
+    "ref": "fojem/guediawaye",
+    "name": "Guédiawaye – Total Préfecture",
+    "city": "Dakar",
+    "hint": "Station Total Préfecture · pôle BRT et terminus Dem Dikk",
+    "lat": 14.77112,
+    "lng": -17.38624
+  },
+  {
+    "ref": "fojem/thiaroye",
+    "name": "Thiaroye – gare TER",
+    "city": "Dakar",
+    "hint": "Centre commercial de Thiaroye",
+    "lat": 14.7571,
+    "lng": -17.38001
+  },
+  {
+    "ref": "fojem/keur-massar",
+    "name": "Keur Massar – Total Minam",
+    "city": "Dakar",
+    "hint": "Station Total Minam · gare routière à côté",
+    "lat": 14.77023,
+    "lng": -17.31922
+  },
+  {
+    "ref": "fojem/rufisque",
+    "name": "Rufisque – sortie 10 (Auchan)",
+    "city": "Dakar",
+    "hint": "Parking Auchan sortie n°10 · accès direct à l'autoroute",
+    "lat": 14.73279,
+    "lng": -17.25534
+  },
+  {
+    "ref": "fojem/diamniadio",
+    "name": "Diamniadio – station Total de la gare",
+    "city": "Dakar",
+    "hint": "Station Total · gare routière et arrêts « Garage Diamniadio »",
+    "lat": 14.72014,
+    "lng": -17.1827
+  },
+  {
+    "ref": "fojem/aibd",
+    "name": "AIBD – parking de l'aérogare TER",
+    "city": "Dakar",
+    "hint": "Parking de l'aéroport · voyageurs qui arrivent par avion ou TER",
+    "lat": 14.67214,
+    "lng": -17.06527
+  },
+  {
+    "ref": "fojem/thies-grand-standing",
+    "name": "Thiès Grand Standing – station EDK",
+    "city": "Thiès",
+    "hint": "Station EDK · départ des bus Dem Dikk",
+    "lat": 14.78123,
+    "lng": -16.95112
+  },
+  {
+    "ref": "fojem/thies-gare-routiere",
+    "name": "Thiès gare routière – Titan Oil",
+    "city": "Thiès",
+    "hint": "Station Titan Oil, à 500 m de la gare routière",
+    "lat": 14.78158,
+    "lng": -16.94149
+  },
+  {
+    "ref": "fojem/thies-stade-maniang-soumare",
+    "name": "Thiès stade Maniang Soumaré – Auchan",
+    "city": "Thiès",
+    "hint": "Parking Auchan",
+    "lat": 14.78719,
+    "lng": -16.93192
+  },
+  {
+    "ref": "fojem/thies-marche-central",
+    "name": "Thiès marché central – station A.P.I",
+    "city": "Thiès",
+    "hint": "Station A.P.I",
+    "lat": 14.80009,
+    "lng": -16.93312
+  },
+  {
+    "ref": "fojem/mbour",
+    "name": "Mbour – gare routière, station Eydan",
+    "city": "Mbour / Saly",
+    "hint": "Station Eydan · Auchan Mbour juste à côté",
+    "lat": 14.4257,
+    "lng": -16.97302
+  },
+  {
+    "ref": "fojem/saly",
+    "name": "Saly – place du Carrousel",
+    "city": "Mbour / Saly",
+    "hint": "Parkings de la galerie Le Rond Point · zone hôtels et supermarchés",
+    "lat": 14.44064,
+    "lng": -17.01434
+  },
+  {
+    "ref": "fojem/nianing",
+    "name": "Nianing – garage, route de Joal",
+    "city": "Mbour / Saly",
+    "hint": "Station-service",
+    "lat": 14.4085,
+    "lng": -16.96341
+  },
+  {
+    "ref": "fojem/touba",
+    "name": "Touba – gare routière, station Oryx",
+    "city": "Touba / Mbacké",
+    "hint": "Station Oryx",
+    "lat": 14.81912,
+    "lng": -15.90426
+  },
+  {
+    "ref": "fojem/kaolack",
+    "name": "Kaolack – Garage Dakar",
+    "city": "Kaolack",
+    "hint": "Station-service à 340 m du Garage Dakar · départs vers Dakar",
+    "lat": 14.14862,
+    "lng": -16.09485
+  },
+  {
+    "ref": "fojem/saint-louis",
+    "name": "Saint-Louis – gare routière, station Eydon",
+    "city": "Saint-Louis",
+    "hint": "Station Eydon · entrée de ville, avant le pont",
+    "lat": 15.98912,
+    "lng": -16.48742
+  },
+  {
+    "ref": "fojem/louga",
+    "name": "Louga – gare routière, station",
+    "city": "Louga",
+    "hint": "Station-service · gare des départs vers Touba et Dakar",
+    "lat": 15.61887,
+    "lng": -16.21056
+  },
+  {
+    "ref": "fojem/kebemer",
+    "name": "Kébémer – gare routière, station Shell",
+    "city": "Kébémer",
+    "hint": "Station Shell",
+    "lat": 15.36193,
+    "lng": -16.45663
+  },
+  {
+    "ref": "fojem/tivaouane",
+    "name": "Tivaouane – gare routière, station Total",
+    "city": "Tivaouane",
+    "hint": "Station Total · très chargé pendant le Gamou",
+    "lat": 14.9429,
+    "lng": -16.8246
+  },
+  {
+    "ref": "fojem/bambey",
+    "name": "Bambey – gare routière, station",
+    "city": "Bambey",
+    "hint": "Station-service · Université Alioune Diop à 2 km",
+    "lat": 14.69381,
+    "lng": -16.45852
+  },
+  {
+    "ref": "fojem/diourbel",
+    "name": "Diourbel – gare routière",
+    "city": "Diourbel",
+    "hint": "Devant la gare routière",
+    "lat": 14.65047,
+    "lng": -16.25416
+  },
+  {
+    "ref": "fojem/fatick",
+    "name": "Fatick – gare routière, Star Energy",
+    "city": "Fatick",
+    "hint": "Station Star Energy",
+    "lat": 14.34456,
+    "lng": -16.42141
+  },
+  {
+    "ref": "fojem/ziguinchor",
+    "name": "Ziguinchor – gare routière, station Shell",
+    "city": "Ziguinchor",
+    "hint": "Station Shell · rond-point Aline Sitoé Diatta",
+    "lat": 12.58384,
+    "lng": -16.26257
+  },
+  {
+    "ref": "fojem/bignona",
+    "name": "Bignona – gare routière, station Total",
+    "city": "Bignona",
+    "hint": "Station Total",
+    "lat": 12.79718,
+    "lng": -16.22836
+  },
+  {
+    "ref": "fojem/kolda",
+    "name": "Kolda – gare routière, station Elton",
+    "city": "Kolda",
+    "hint": "Station Elton",
+    "lat": 12.87316,
+    "lng": -14.96006
+  },
+  {
+    "ref": "fojem/tambacounda",
+    "name": "Tambacounda – Garage Dakar, station Total",
+    "city": "Tambacounda",
+    "hint": "Station Total · départs vers Dakar et le Mali",
+    "lat": 13.77385,
+    "lng": -13.67893
+  },
+  {
+    "ref": "fojem/ourossogui",
+    "name": "Ourossogui – garage, station Total",
+    "city": "Ourossogui / Matam",
+    "hint": "Station Total, à 330 m du garage",
+    "lat": 15.60879,
+    "lng": -13.31946
+  }
+]

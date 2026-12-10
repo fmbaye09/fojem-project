@@ -42,6 +42,7 @@ class MeetingPointSuggester
     private const MIN_LINE_STEP_METERS = 200;
 
     private const KIND_SCORE = [
+        MeetingPlace::KIND_FOJEM => 80,
         OverpassService::KIND_BUS_STATION => 60,
         OverpassService::KIND_TOLL => 50,
         OverpassService::KIND_ROUNDABOUT => 40,

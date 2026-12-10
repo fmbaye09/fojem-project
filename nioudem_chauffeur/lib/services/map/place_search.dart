@@ -9,7 +9,7 @@ import 'map_service.dart';
 import 'osm_map_service.dart';
 
 /// Nature d'un lieu proposé, pour son icône et son sous-titre.
-enum PlaceKind { city, busStation, toll, roundabout, fuelStation, address, recent }
+enum PlaceKind { city, fojemPoint, busStation, toll, roundabout, fuelStation, address, recent }
 
 /// Lieu proposé dans la recherche d'adresse.
 class PlaceSuggestion {
@@ -102,12 +102,18 @@ class PlaceSearch {
             final kind = _kindOf(place['kind'] as String?);
             final name = (place['name'] as String? ?? '').trim();
             final address = (place['address'] as String?)?.trim();
-            final where = address != null && address.contains(',') ? address.split(',').last.trim() : null;
+            // Point FOJËM : l'adresse dit où s'arrêter (« Station Shell · … »).
+            final where = kind == PlaceKind.fojemPoint
+                ? address
+                : address != null && address.contains(',')
+                    ? address.split(',').last.trim()
+                    : null;
             return PlaceSuggestion(
               location: GeoLocation(
                 lat: (place['lat'] as num).toDouble(),
                 lng: (place['lng'] as num).toDouble(),
-                address: address == null || address.isEmpty ? name : address,
+                // Un point FOJËM se nomme lui-même : c'est ce que verront les passagers.
+                address: kind == PlaceKind.fojemPoint || address == null || address.isEmpty ? name : address,
                 locality: name,
               ),
               title: name,
@@ -119,6 +125,46 @@ class PlaceSearch {
     } catch (_) {
       return const [];
     }
+  }
+
+  /// Points FOJËM conseillés les plus proches, du plus près au plus loin.
+  /// Ils ne sont pas obligatoires : on les propose, le chauffeur choisit.
+  Future<List<PlaceSuggestion>> nearbyPoints(GeoLocation near) async {
+    try {
+      final response = await (_client ?? ApiClient()).get('/meeting-points/nearby', query: {
+        'lat': near.lat,
+        'lng': near.lng,
+      }).timeout(const Duration(seconds: 8));
+      final points = (response['points'] as List? ?? const []).cast<Map<String, dynamic>>();
+      return [
+        for (final point in points)
+          () {
+            final name = (point['name'] as String? ?? '').trim();
+            final hint = (point['hint'] as String?)?.trim();
+            final meters = (point['distance_m'] as num?)?.round() ?? 0;
+            return PlaceSuggestion(
+              location: GeoLocation(
+                lat: (point['lat'] as num).toDouble(),
+                lng: (point['lng'] as num).toDouble(),
+                address: name,
+                locality: name,
+              ),
+              title: name,
+              subtitle: [distanceLabel(meters), if (hint != null && hint.isNotEmpty) hint].join(' · '),
+              kind: PlaceKind.fojemPoint,
+            );
+          }(),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// « à 350 m », « à 2,4 km ».
+  static String distanceLabel(int meters) {
+    if (meters < 1000) return 'à ${(meters / 10).round() * 10} m';
+    final km = (meters / 100).round() / 10;
+    return 'à ${km.toStringAsFixed(km < 10 ? 1 : 0).replaceAll('.', ',')} km';
   }
 
   Future<List<PlaceSuggestion>> _addresses(String query) async {
@@ -142,6 +188,8 @@ class PlaceSearch {
 
   static PlaceKind _kindOf(String? kind) {
     switch (kind) {
+      case 'point_fojem':
+        return PlaceKind.fojemPoint;
       case 'gare_routiere':
         return PlaceKind.busStation;
       case 'peage':
@@ -157,6 +205,8 @@ class PlaceSearch {
 
   static String _kindLabel(PlaceKind kind) {
     switch (kind) {
+      case PlaceKind.fojemPoint:
+        return 'Point FOJËM conseillé';
       case PlaceKind.busStation:
         return 'Gare routière';
       case PlaceKind.toll:

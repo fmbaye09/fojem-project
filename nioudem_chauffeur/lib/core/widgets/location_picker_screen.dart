@@ -27,6 +27,10 @@ class LocationPickerScreen extends StatefulWidget {
 
   final String hint;
 
+  /// Points FOJËM conseillés près du chauffeur, en tête de liste. Ils sont
+  /// proposés, pas imposés : on peut toujours chercher ou viser la carte.
+  final bool suggestNearbyPoints;
+
   const LocationPickerScreen({
     super.key,
     required this.title,
@@ -35,6 +39,7 @@ class LocationPickerScreen extends StatefulWidget {
     this.placeSearch,
     this.showCurrentLocation = true,
     this.hint = 'Ville, quartier, gare routière…',
+    this.suggestNearbyPoints = false,
   });
 
   @override
@@ -51,6 +56,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   String _query = '';
   List<PlaceSuggestion> _results = const [];
   List<PlaceSuggestion> _recents = const [];
+  List<PlaceSuggestion> _nearby = const [];
   bool _isSearching = false;
   int _searchId = 0;
   bool _isLocating = false;
@@ -62,6 +68,39 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
     RecentPlaces.load().then((recents) {
       if (mounted) setState(() => _recents = recents);
     });
+    if (widget.suggestNearbyPoints) _loadNearbyPoints();
+  }
+
+  /// Autour du point déjà choisi, sinon autour du téléphone. Sans position,
+  /// la section n'apparaît pas : rien ne bloque le choix.
+  Future<void> _loadNearbyPoints() async {
+    var around = widget.initial;
+    if (around == null) {
+      final pos = await _quickPosition();
+      if (pos == null) return;
+      around = GeoLocation(lat: pos.latitude, lng: pos.longitude, address: '');
+    }
+    final points = await _placeSearch.nearbyPoints(around);
+    if (mounted) setState(() => _nearby = points);
+  }
+
+  /// Position du téléphone sans adresse ni message d'erreur.
+  Future<Position?> _quickPosition() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) return null;
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) return null;
+      final last = await Geolocator.getLastKnownPosition();
+      if (last != null && DateTime.now().difference(last.timestamp) < const Duration(minutes: 10)) return last;
+      return await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 10)),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
@@ -247,6 +286,24 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
           subtitle: 'Pour un point précis',
           onTap: () => setState(() => _mapMode = true),
         ),
+        if (_nearby.isNotEmpty) ...[
+          const _SectionLabel('Points conseillés près de vous'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+            child: Text(
+              'Faciles à trouver pour les passagers. Vous restez libre de partir d’ailleurs.',
+              style: AppTextStyles.caption,
+            ),
+          ),
+          for (final point in _nearby)
+            _SuggestionTile(
+              icon: Icons.verified_rounded,
+              iconColor: AppColors.brandText,
+              title: point.title,
+              subtitle: point.subtitle,
+              onTap: () => _pick(point.location, title: point.title),
+            ),
+        ],
         if (_recents.isNotEmpty) ...[
           const _SectionLabel('Récents'),
           for (final place in _recents)
@@ -312,6 +369,8 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
     switch (kind) {
       case PlaceKind.city:
         return Icons.location_city_rounded;
+      case PlaceKind.fojemPoint:
+        return Icons.verified_rounded;
       case PlaceKind.busStation:
         return Icons.directions_bus_rounded;
       case PlaceKind.toll:
