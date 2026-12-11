@@ -1151,9 +1151,9 @@ class _ShareTripButtonState extends State<_ShareTripButton> {
       final from = widget.booking.boardingStop?.name ?? widget.trip.departure;
       final to = widget.booking.alightingStop?.name ?? widget.trip.arrival;
       final when = widget.booking.boardingStop?.scheduledAt ?? widget.trip.departureTime;
-      final text = 'Je voyage avec FOJËM : $from → $to, départ ${DateFormat('EEEE d MMMM à HH:mm', 'fr_FR').format(when)}.\n'
+      final text = 'Je voyage avec Bokkoo : $from → $to, départ ${DateFormat('EEEE d MMMM à HH:mm', 'fr_FR').format(when)}.\n'
           'Suivez mon trajet en direct : $url';
-      await SharePlus.instance.share(ShareParams(text: text, subject: 'Mon trajet FOJËM'));
+      await SharePlus.instance.share(ShareParams(text: text, subject: 'Mon trajet Bokkoo'));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

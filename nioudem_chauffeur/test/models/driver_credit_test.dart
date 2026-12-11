@@ -60,7 +60,7 @@ void main() {
           },
         });
 
-    expect(tx('commission').display, (label: 'Commission FOJËM', sign: -1));
+    expect(tx('commission').display, (label: 'Commission Bokkoo', sign: -1));
     expect(tx('recharge').display.sign, 1);
     expect(tx('bonus').display.label, 'Bonus de bienvenue');
     expect(tx('commission').tripLabel, 'Dakar → Thiès');

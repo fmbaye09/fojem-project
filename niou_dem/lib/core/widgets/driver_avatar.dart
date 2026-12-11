@@ -22,7 +22,7 @@ class DriverAvatar extends StatelessWidget {
   // (fond, texte) — tons clairs tirés de la charte, jamais saturés.
   static const _palettes = [
     (Color(0xFFFDE6D2), Color(0xFF9A4A12)),
-    (Color(0xFFDDE6EF), Color(0xFF0B2A47)),
+    (Color(0xFFE6E5F3), Color(0xFF27247F)),
     (Color(0xFFE2EEDF), Color(0xFF2D6A35)),
     (Color(0xFFEFE6DA), Color(0xFF6B4E2E)),
   ];

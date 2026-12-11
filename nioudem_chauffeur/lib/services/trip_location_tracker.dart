@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
+import '../core/theme/app_colors.dart';
 import 'trip_repository.dart';
 
 /// Envoie la position du chauffeur au backend pendant un trajet en cours,
@@ -81,6 +82,10 @@ class TripLocationTracker {
         foregroundNotificationConfig: const ForegroundNotificationConfig(
           notificationTitle: 'Trajet en cours',
           notificationText: 'Vos passagers suivent votre position en direct.',
+          // Silhouette du « b » : l'icône de l'app, adaptative, ne peut pas
+          // servir de petite icône de notification (Android 8 la refuse).
+          notificationIcon: AndroidResource(name: 'ic_notification'),
+          color: AppColors.brand,
           enableWakeLock: true,
         ),
       );

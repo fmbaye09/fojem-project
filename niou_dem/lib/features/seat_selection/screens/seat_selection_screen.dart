@@ -243,7 +243,7 @@ class _LegendItem extends StatelessWidget {
         Container(width: 14, height: 14, decoration: decoration),
         const SizedBox(width: 6),
         Text(label,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
                 fontSize: 12, color: AppColors.textSecondary)),
       ],
     );

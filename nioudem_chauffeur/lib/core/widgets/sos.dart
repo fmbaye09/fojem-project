@@ -62,7 +62,7 @@ class _SosButtonState extends State<SosButton> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'SOS : maintenir appuyé 2 secondes pour alerter FOJËM',
+      label: 'SOS : maintenir appuyé 2 secondes pour alerter Bokkoo',
       child: GestureDetector(
         onTapDown: (_) => _start(),
         onTapUp: (_) => _cancel(),
@@ -113,7 +113,7 @@ class _SosButtonState extends State<SosButton> with SingleTickerProviderStateMix
                   children: [
                     Text('Urgence pendant le trajet ?',
                         style: AppTextStyles.bodySemibold.copyWith(color: AppColors.danger)),
-                    Text('Maintenez le bouton 2 secondes pour alerter FOJËM.', style: AppTextStyles.caption),
+                    Text('Maintenez le bouton 2 secondes pour alerter Bokkoo.', style: AppTextStyles.caption),
                   ],
                 ),
               ),
@@ -348,7 +348,7 @@ class _SosScreenState extends State<SosScreen> {
                 Text(
                   switch (_state) {
                     _SosState.sending => 'Envoi de l’alerte…',
-                    _SosState.active => 'Alerte envoyée à FOJËM',
+                    _SosState.active => 'Alerte envoyée à Bokkoo',
                     _SosState.failed => 'Alerte non envoyée',
                     _SosState.ended => 'Vous êtes en sécurité',
                   },
@@ -360,9 +360,9 @@ class _SosScreenState extends State<SosScreen> {
                   switch (_state) {
                     _SosState.sending => 'Récupération de votre position.',
                     _SosState.active =>
-                      'L’équipe FOJËM suit votre position en direct. L’enregistrement audio est envoyé automatiquement.',
+                      'L’équipe Bokkoo suit votre position en direct. L’enregistrement audio est envoyé automatiquement.',
                     _SosState.failed => 'Vérifiez votre connexion et réessayez, ou appelez directement les secours.',
-                    _SosState.ended => 'L’équipe FOJËM a reçu l’alerte et l’enregistrement. Elle pourra vous recontacter.',
+                    _SosState.ended => 'L’équipe Bokkoo a reçu l’alerte et l’enregistrement. Elle pourra vous recontacter.',
                   },
                   textAlign: TextAlign.center,
                   style: AppTextStyles.body.copyWith(color: ended ? AppColors.textSecondary : Colors.white70),

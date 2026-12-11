@@ -27,7 +27,7 @@ class LocationPickerScreen extends StatefulWidget {
 
   final String hint;
 
-  /// Points FOJËM conseillés près du chauffeur, en tête de liste. Ils sont
+  /// Points Bokkoo conseillés près du chauffeur, en tête de liste. Ils sont
   /// proposés, pas imposés : on peut toujours chercher ou viser la carte.
   final bool suggestNearbyPoints;
 
@@ -159,7 +159,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
         permission = await Geolocator.requestPermission();
       }
       if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-        _snack('FOJËM n’a pas accès à votre position.');
+        _snack('Bokkoo n’a pas accès à votre position.');
         return null;
       }
       final last = await Geolocator.getLastKnownPosition();

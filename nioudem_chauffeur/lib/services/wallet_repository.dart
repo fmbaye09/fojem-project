@@ -43,7 +43,7 @@ class WalletTransaction {
   ({String label, int sign}) get display => switch (type) {
         'recharge' => (label: 'Recharge Wave', sign: 1),
         'bonus' => (label: 'Bonus de bienvenue', sign: 1),
-        'commission' => (label: 'Commission FOJËM', sign: -1),
+        'commission' => (label: 'Commission Bokkoo', sign: -1),
         'commission_hold' => (label: 'Commission réservée', sign: 0),
         'commission_release' => (label: 'Commission rendue', sign: 0),
         'bonus_expiry' => (label: 'Bonus expiré', sign: -1),
@@ -54,7 +54,7 @@ class WalletTransaction {
       };
 }
 
-/// Crédit prépayé du chauffeur : FOJËM y prend sa commission, puisque les
+/// Crédit prépayé du chauffeur : Bokkoo y prend sa commission, puisque les
 /// passagers le paient en espèces.
 class DriverCredit {
   /// Crédit rechargé disponible : c'est aussi ce qu'il peut retirer.

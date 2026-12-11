@@ -249,7 +249,7 @@ class _Pin extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        boxShadow: const [BoxShadow(color: Color(0x3307232F), blurRadius: 12, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x3315142C), blurRadius: 12, offset: Offset(0, 6))],
       ),
       child: const Icon(Icons.place_rounded, color: AppColors.onPrimary, size: 22),
     );

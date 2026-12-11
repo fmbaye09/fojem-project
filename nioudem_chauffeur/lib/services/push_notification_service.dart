@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../core/events/data_refresh.dart';
+import '../core/theme/app_colors.dart';
 import 'notification_repository.dart';
 
 /// Handler de messages FCM en arrière-plan (doit être une fonction top-level).
@@ -35,10 +36,11 @@ class PushNotificationService {
   bool _initialMessageHandled = false;
   final List<StreamSubscription<dynamic>> _subscriptions = [];
 
-  /// Canal Android pour les notifications FOJEM Chauffeur
+  /// Canal Android pour les notifications Bokkoo Pro (identifiant d'origine
+  /// conservé : Android garde les réglages que l'utilisateur y a faits).
   static const _androidChannel = AndroidNotificationChannel(
     'fojem_chauffeur_notifications',
-    'Notifications FOJEM Chauffeur',
+    'Notifications Bokkoo Pro',
     description: 'Notifications de réservation, messagerie et statut chauffeur',
     importance: Importance.high,
     playSound: true,
@@ -116,7 +118,7 @@ class PushNotificationService {
       await androidPlugin?.requestNotificationsPermission();
     } catch (_) {}
 
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings('@drawable/ic_notification');
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
@@ -159,7 +161,8 @@ class PushNotificationService {
             channelDescription: _androidChannel.description,
             importance: Importance.high,
             priority: Priority.high,
-            icon: '@mipmap/ic_launcher',
+            icon: '@drawable/ic_notification',
+            color: AppColors.brand,
             playSound: true,
             enableVibration: true,
           ),
@@ -190,7 +193,7 @@ class PushNotificationService {
     final notificationId = message.data['notification_id']?.toString();
     showSystemNotification(
       id: (notificationId ?? message.messageId ?? notification.title).hashCode,
-      title: notification.title ?? 'FOJEM Chauffeur',
+      title: notification.title ?? 'Bokkoo Pro',
       body: notification.body ?? '',
       payload: message.data,
     );

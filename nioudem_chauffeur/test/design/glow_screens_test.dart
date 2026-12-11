@@ -59,7 +59,7 @@ void main() {
     await pump(
       tester,
       StepAuthFlow(
-        welcomeTitle: 'Bienvenue chez FOJËM',
+        welcomeTitle: 'Bienvenue chez Bokkoo',
         welcomeSubtitle: 'Test',
         onLogin: (_, __) async => null,
         onSignup: (data) async {

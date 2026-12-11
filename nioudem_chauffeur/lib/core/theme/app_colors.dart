@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// Palette FOJËM Pro (app chauffeur), alignée sur son icône : le bleu de la
-/// voiture pour ce qu'on doit toucher (bouton principal, élément choisi),
-/// le bleu nuit du logo pour le texte et les icônes, des surfaces blanches
-/// sur un fond gris clair. Même système que l'app voyageur (orange) : une
-/// seule couleur vive, réservée à l'action, le reste neutre et contrasté.
+/// Palette Bokkoo Pro (app chauffeur) : la même identité « Le Trait » que
+/// l'app voyageur, officielle depuis le 11 décembre 2026. L'indigo du logo
+/// pour ce qu'on doit toucher (bouton principal, élément choisi, repères),
+/// le citron du point (la voiture) seulement sur l'indigo, une encre indigo
+/// très sombre pour le texte, des cartes blanches sur un fond papier. Seule
+/// l'icône change : tuile citron et « b » indigo.
 ///
 /// Les noms historiques (primary, surface, textPrimary…) sont conservés :
 /// tous les écrans basculent sur la nouvelle palette sans changer d'API.
@@ -13,35 +14,46 @@ class AppColors {
 
   // ── Marque ──────────────────────────────────────────────────────────────
 
-  /// Bleu de l'icône FOJËM Pro, foncé juste assez pour que le texte blanc
-  /// reste lisible (4,8:1) : bouton principal, élément choisi.
-  static const Color brand = Color(0xFF1F6FE0);
+  /// Indigo du logo : bouton principal, élément choisi, repère d'arrivée.
+  static const Color brand = Color(0xFF27247F);
 
-  /// Texte et icônes posés sur [brand].
-  static const Color onBrand = Colors.white;
+  /// Citron du point du logo. Jamais sur fond clair (1,2:1 sur blanc) :
+  /// seulement sur [brand] ou un fond sombre.
+  static const Color citron = Color(0xFFC9F04B);
 
-  /// Fond bleuté très pâle : élément choisi, pastille de marque.
-  static const Color brandSurface = Color(0xFFE6F0FD);
+  /// Papier : fond des écrans, trait du logo sur l'indigo.
+  static const Color papier = Color(0xFFF6F6F1);
 
-  /// Bleu lisible en texte sur fond clair (5,5:1).
-  static const Color brandText = Color(0xFF1A63D6);
+  /// Texte et icônes posés sur [brand] : le citron (9,7:1).
+  static const Color onBrand = citron;
 
-  /// Bleu nuit du logo : texte principal, icônes, liens, boutons sombres.
-  static const Color ink = Color(0xFF072945);
+  /// Indigo très pâle (« brume ») : élément choisi, pastille de marque.
+  static const Color brandSurface = Color(0xFFE6E5F3);
+
+  /// Indigo en texte sur fond clair (12,8:1 sur blanc).
+  static const Color brandText = brand;
+
+  /// Encre : texte principal, icônes, boutons sombres.
+  static const Color ink = Color(0xFF15142C);
 
   // ── Rôles historiques ───────────────────────────────────────────────────
 
-  /// Couleur interactive des icônes, liens et contours actifs : le bleu
-  /// nuit, comme le texte. La couleur vive reste à [brand].
+  /// Couleur interactive des icônes, liens et contours actifs : l'encre,
+  /// comme le texte. La couleur de marque reste à [brand].
   static const Color primary = ink;
-  static const Color primaryGlow = Color(0xFF1B4B73);
-  static const Color primaryLight = Color(0xFF5D7A93);
-  static const Color primarySurface = Color(0xFFEAF0F5);
+  static const Color primaryGlow = Color(0xFF34316B);
+  static const Color primaryLight = Color(0xFF6E6C94);
+  static const Color primarySurface = Color(0xFFECEBF5);
   static const Color onPrimary = Colors.white;
 
-  /// Accent : l'orange de la marque FOJËM (alertes douces, nouveautés).
-  static const Color accent = Color(0xFFF16C1B);
-  static const Color accentLight = Color(0xFFFFEFE4);
+  /// Accent de marque sur fond clair (étoiles, repères, pastilles) : l'indigo.
+  static const Color accent = brand;
+  static const Color accentLight = brandSurface;
+
+  /// Décompte urgent (départ imminent) : orange brûlé, lisible sur fond
+  /// clair (5,2:1), entre l'ambre « bientôt » et le rouge « en retard ».
+  static const Color urgent = Color(0xFFC2410C);
+  static const Color urgentSurface = Color(0xFFFFEFE4);
 
   static const Color danger = Color(0xFFD92D20);
   static const Color dangerSurface = Color(0xFFFEECEB);
@@ -50,67 +62,80 @@ class AppColors {
   static const Color amber = Color(0xFFB54708);
   static const Color amberSurface = Color(0xFFFFF4E5);
 
-  /// Fond des écrans (gris très clair) et des cartes (blanc).
-  static const Color background = Color(0xFFF3F5F7);
+  /// Fond des écrans (papier) et des cartes (blanc).
+  static const Color background = papier;
   static const Color surface = Color(0xFFFFFFFF);
 
   static const Color textPrimary = ink;
-  static const Color textSecondary = Color(0xFF52606D);
-  static const Color textMuted = Color(0xFF6B7684);
+  static const Color textSecondary = Color(0xFF4A4870);
+
+  /// Texte discret : 5,5:1 sur le papier, 4,7:1 sur la brume.
+  static const Color textMuted = Color(0xFF625F86);
 
   /// Onglets inactifs de la barre du bas.
-  static const Color navInactive = Color(0xFF6B7684);
+  static const Color navInactive = textMuted;
 
   /// Pastille « places disponibles » et badge « vérifié ».
   static const Color seatBadge = success;
 
-  static const Color border = Color(0xFFE3E8ED);
-  static const Color borderStrong = Color(0xFFCBD3DC);
+  static const Color border = Color(0xFFE1E0EC);
+  static const Color borderStrong = Color(0xFFC7C5DB);
 
   /// Remplissage des champs et des boutons secondaires.
-  static const Color muted = Color(0xFFF0F2F5);
+  static const Color muted = Color(0xFFEFEEF5);
 
-  static const Color shimmerBase = Color(0xFFE8ECF0);
-  static const Color shimmerHighlight = Color(0xFFF6F8FA);
+  static const Color shimmerBase = Color(0xFFE6E5EF);
+  static const Color shimmerHighlight = Color(0xFFF5F5FA);
 
   // ── Dégradés (désormais unis) ───────────────────────────────────────────
+  // Les écrans qui posaient du blanc sur ces dégradés gardent leur contraste.
 
-  static const LinearGradient brandGradient = LinearGradient(colors: [ink, ink]);
-  /// Écran de démarrage : bleu nuit du logo, texte blanc.
-  static const LinearGradient splashGradient = LinearGradient(colors: [ink, ink]);
+  static const LinearGradient brandGradient = LinearGradient(colors: [brand, brand]);
+
+  /// Écran de démarrage : indigo du logo, trait papier, point citron.
+  static const LinearGradient splashGradient = LinearGradient(colors: [brand, brand]);
   static const LinearGradient sunriseGradient = LinearGradient(colors: [surface, surface]);
 
   // ── Ombres ──────────────────────────────────────────────────────────────
 
   static const Color neuLight = Color(0x00FFFFFF);
-  static const Color neuDark = Color(0x14072945);
+  static const Color neuDark = Color(0x1415142C);
 
+  /// Carte posée sur le fond : ombre douce, à peine visible.
   static const List<BoxShadow> neuShadow = [
-    BoxShadow(color: Color(0x0F072945), offset: Offset(0, 2), blurRadius: 8),
+    BoxShadow(color: Color(0x0F15142C), offset: Offset(0, 2), blurRadius: 8),
   ];
 
   static const List<BoxShadow> neuShadowSm = [
-    BoxShadow(color: Color(0x0D072945), offset: Offset(0, 1), blurRadius: 3),
+    BoxShadow(color: Color(0x0D15142C), offset: Offset(0, 1), blurRadius: 3),
   ];
 
   /// Élément flottant au-dessus de la carte (feuille, boutons ronds).
   static const List<BoxShadow> floatingShadow = [
-    BoxShadow(color: Color(0x24072945), offset: Offset(0, 6), blurRadius: 20),
+    BoxShadow(color: Color(0x2415142C), offset: Offset(0, 6), blurRadius: 20),
   ];
 
   static const List<BoxShadow> glowShadow = [];
 
   // ── Identité de l'app ───────────────────────────────────────────────────
+  // Jetons qui distinguent l'app voyageur de l'app chauffeur ; les widgets
+  // partagés ne lisent que ceux-ci.
 
-  /// Ancien fond des en-têtes : les en-têtes sont désormais clairs.
+  /// Ancien fond des en-têtes : les en-têtes sont désormais blancs.
   static const LinearGradient headerGradient = LinearGradient(colors: [surface, surface]);
 
-  /// Bouton d'action principal : bleu plein, texte blanc.
+  /// Bouton d'action principal : indigo plein, texte citron.
   static const LinearGradient ctaGradient = LinearGradient(colors: [brand, brand]);
   static const List<BoxShadow> ctaShadow = [];
 
   /// Onglet actif de la barre du bas.
-  static const Color navActive = ink;
+  static const Color navActive = brand;
+
+  /// Icône de l'app chauffeur, le « b » du logo en négatif de l'app
+  /// voyageur : tuile citron, lettre et point (la voiture) indigo.
+  static const Color iconTile = citron;
+  static const Color iconGlyph = brand;
+  static const Color iconDot = brand;
 
   // ── Décorations ─────────────────────────────────────────────────────────
 
@@ -120,6 +145,7 @@ class AppColors {
     border: Border.fromBorderSide(BorderSide(color: border)),
   );
 
+  /// Carte principale des listes.
   static const BoxDecoration softCardDecoration = BoxDecoration(
     color: surface,
     borderRadius: BorderRadius.all(Radius.circular(20)),
@@ -130,7 +156,7 @@ class AppColors {
     color: surface,
     borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     boxShadow: [
-      BoxShadow(color: Color(0x1F072945), blurRadius: 24, offset: Offset(0, -4)),
+      BoxShadow(color: Color(0x1F15142C), blurRadius: 24, offset: Offset(0, -4)),
     ],
   );
 }

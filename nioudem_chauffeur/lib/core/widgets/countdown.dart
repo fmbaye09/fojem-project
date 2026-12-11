@@ -68,7 +68,7 @@ class TimeStatusCard extends StatelessWidget {
     final (Color accent, Color surface) = switch (status.tone) {
       TimeTone.calm => (AppColors.primary, AppColors.primarySurface),
       TimeTone.soon => (AppColors.amber, AppColors.amberSurface),
-      TimeTone.urgent => (AppColors.accent, AppColors.accentLight),
+      TimeTone.urgent => (AppColors.urgent, AppColors.urgentSurface),
       TimeTone.late => (AppColors.danger, AppColors.dangerSurface),
     };
     return Container(

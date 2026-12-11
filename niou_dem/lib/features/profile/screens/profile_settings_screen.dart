@@ -433,7 +433,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           const SizedBox(height: 28),
           ProfileLogoutButton(onTap: () => _showLogoutDialog(context)),
           const SizedBox(height: 16),
-          const Center(child: AppVersionLabel(appName: 'FOJËM')),
+          const Center(child: AppVersionLabel(appName: 'Bokkoo')),
         ],
       ),
       bottomNavigationBar: const TravelerBottomNavBar(current: ClientTab.profile),

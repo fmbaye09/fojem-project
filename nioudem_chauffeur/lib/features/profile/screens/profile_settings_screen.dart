@@ -281,7 +281,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           const SizedBox(height: 28),
           ProfileLogoutButton(onTap: () => _showLogoutDialog(context)),
           const SizedBox(height: 16),
-          const Center(child: AppVersionLabel(appName: 'FOJËM Pro')),
+          const Center(child: AppVersionLabel(appName: 'Bokkoo Pro')),
         ],
       ),
       bottomNavigationBar: const DriverBottomNavBar(current: DriverTab.profile),
@@ -502,7 +502,7 @@ class _EmergencyContactDialogState extends State<_EmergencyContactDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Un proche à prévenir en cas de problème pendant un trajet. Visible uniquement par l’équipe FOJËM.',
+                  'Un proche à prévenir en cas de problème pendant un trajet. Visible uniquement par l’équipe Bokkoo.',
                   style: AppTextStyles.caption,
                 ),
                 const SizedBox(height: 12),

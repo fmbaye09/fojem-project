@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Identité Bokkoo « Le Trait ». -->
+    <color name="bokkoo_indigo">#27247F</color>
+    <color name="bokkoo_citron">#C9F04B</color>
+    <!-- Fond de l'icône de l'app voyageur : tuile indigo, « b » papier, voiture citron. -->
+    <color name="ic_launcher_background">#27247F</color>
+</resources>

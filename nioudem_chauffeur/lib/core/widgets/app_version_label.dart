@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../theme/app_text_styles.dart';
 
-/// « FOJËM Pro v1.6.0 » : la version réellement installée (pubspec), pour
+/// « Bokkoo Pro v1.6.0 » : la version réellement installée (pubspec), pour
 /// que le support sache tout de suite de quelle version parle le chauffeur.
 class AppVersionLabel extends StatelessWidget {
   final String appName;

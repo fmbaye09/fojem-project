@@ -322,7 +322,7 @@ class _RideRequestCard extends StatelessWidget {
             const Divider(color: AppColors.border),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Meilleures correspondances (FOJËM Match)',
+              'Meilleures correspondances (Bokkoo Match)',
               style: AppTextStyles.caption.copyWith(
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w700,

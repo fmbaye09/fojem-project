@@ -8,7 +8,7 @@ import '../theme/app_colors.dart';
 class ExternalLinks {
   ExternalLinks._();
 
-  // TODO: remplacer par le vrai numéro support FOJËM
+  // TODO: remplacer par le vrai numéro support Bokkoo
   static const String supportPhone = '+221 33 000 00 00';
   static const String supportEmail = 'support@fojem.sn';
 
@@ -33,7 +33,7 @@ class ExternalLinks {
     final uri = Uri(
       scheme: 'mailto',
       path: supportEmail,
-      query: 'subject=${Uri.encodeComponent('Support FOJËM Pro')}',
+      query: 'subject=${Uri.encodeComponent('Support Bokkoo Pro')}',
     );
     final ok = await launchUrl(uri);
     if (!ok && context.mounted) {

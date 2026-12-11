@@ -6,7 +6,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/fojem_button.dart';
 
-// TODO: remplacer par le vrai numéro support FOJËM
+// TODO: remplacer par le vrai numéro support Bokkoo
 const _supportPhone = '+221 33 000 00 00';
 const _supportEmail = 'support@fojem.sn';
 
@@ -27,7 +27,7 @@ Future<void> _emailSupport(BuildContext context) async {
   final uri = Uri(
     scheme: 'mailto',
     path: _supportEmail,
-    queryParameters: {'subject': 'Support FOJËM'},
+    queryParameters: {'subject': 'Support Bokkoo'},
   );
   try {
     final launched = await launchUrl(uri);

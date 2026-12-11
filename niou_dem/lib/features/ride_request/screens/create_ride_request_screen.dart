@@ -127,7 +127,7 @@ class _CreateRideRequestScreenState extends State<CreateRideRequestScreen> {
                 children: [
                   Text(
                     'Aucun trajet ne correspond ? Publiez votre demande — '
-                    'notre moteur FOJËM Match calcule automatiquement la compatibilité avec les chauffeurs sur votre axe.',
+                    'notre moteur Bokkoo Match calcule automatiquement la compatibilité avec les chauffeurs sur votre axe.',
                     style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
                   ),
                   const SizedBox(height: AppSpacing.xl),

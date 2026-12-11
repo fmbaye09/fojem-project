@@ -120,7 +120,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
         permission = await Geolocator.requestPermission();
       }
       if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-        _snack('FOJËM n’a pas accès à votre position.');
+        _snack('Bokkoo n’a pas accès à votre position.');
         return null;
       }
       final last = await Geolocator.getLastKnownPosition();

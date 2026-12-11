@@ -16,7 +16,7 @@ import '../../../services/wallet_repository.dart';
 import '../widgets/credit_sheets.dart';
 
 /// « Mon crédit » (route `/driver/credit`) : les passagers paient le
-/// chauffeur en espèces, FOJËM prend sa commission sur ce crédit prépayé.
+/// chauffeur en espèces, Bokkoo prend sa commission sur ce crédit prépayé.
 /// Recharge par Wave, retrait du crédit rechargé, historique.
 class CreditScreen extends StatefulWidget {
   /// Ouvre directement la recharge, avec ce montant proposé.
@@ -123,7 +123,7 @@ class _CreditScreenState extends State<CreditScreen> with AutoRefresh<CreditScre
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.code == 'recharge_unavailable') {
-        await showInfoSheet(context, title: 'Recharge par l’équipe FOJËM', message: e.message);
+        await showInfoSheet(context, title: 'Recharge par l’équipe Bokkoo', message: e.message);
       } else {
         _snack(e.message);
       }
@@ -406,7 +406,7 @@ class _HowItWorks extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = credit.commission;
     final rule = c == null || c.pct <= 0
-        ? 'FOJËM ne prend pas de commission pour le moment.'
+        ? 'Bokkoo ne prend pas de commission pour le moment.'
         : '${NumberFormat('#,##0.##', 'fr_FR').format(c.pct)} % du prix de chaque place, entre ${formatFcfa(c.min)} et ${formatFcfa(c.max)}.';
     Widget point(IconData icon, String text) => Padding(
           padding: const EdgeInsets.only(top: 10),
@@ -426,7 +426,7 @@ class _HowItWorks extends StatelessWidget {
         children: [
           Text('Comment ça marche', style: AppTextStyles.bodyLargeSemibold),
           point(Icons.payments_outlined, 'Vos passagers vous paient en espèces, comme d’habitude.'),
-          point(Icons.percent_rounded, 'Commission FOJËM : $rule'),
+          point(Icons.percent_rounded, 'Commission Bokkoo : $rule'),
           point(Icons.lock_clock_outlined, 'Elle est réservée quand vous acceptez un passager et prise seulement s’il voyage. Annulation ou absence : elle vous est rendue.'),
           point(Icons.account_balance_wallet_outlined, 'Le crédit rechargé se retire une fois par semaine ; le bonus ne se retire pas.'),
         ],

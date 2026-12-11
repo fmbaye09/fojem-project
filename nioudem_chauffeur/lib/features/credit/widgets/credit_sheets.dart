@@ -83,7 +83,7 @@ class _RechargeSheetState extends State<_RechargeSheet> {
         Text('Recharger mon crédit', style: AppTextStyles.title1),
         const SizedBox(height: 6),
         Text(
-          'Payez par Wave. Les frais sont offerts par FOJËM : vous recevez le montant entier.',
+          'Payez par Wave. Les frais sont offerts par Bokkoo : vous recevez le montant entier.',
           style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 18),

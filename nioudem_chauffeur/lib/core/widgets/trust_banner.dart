@@ -12,7 +12,7 @@ class TrustBanner extends StatelessWidget {
   const TrustBanner({
     super.key,
     this.title = 'Voyagez en toute sérénité',
-    this.subtitle = 'Tous nos chauffeurs sont vérifiés par FOJËM.',
+    this.subtitle = 'Tous nos chauffeurs sont vérifiés par Bokkoo.',
   });
 
   @override

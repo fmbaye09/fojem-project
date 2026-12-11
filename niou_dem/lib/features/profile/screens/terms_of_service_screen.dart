@@ -16,7 +16,7 @@ const _sections = [
   _Section(
     title: '1. Objet',
     body:
-        'FOJËM met en relation des chauffeurs proposant des trajets interurbains et des passagers souhaitant réserver une place. FOJËM agit comme intermédiaire technique et n\'est pas transporteur.',
+        'Bokkoo met en relation des chauffeurs proposant des trajets interurbains et des passagers souhaitant réserver une place. Bokkoo agit comme intermédiaire technique et n\'est pas transporteur.',
   ),
   _Section(
     title: '2. Inscription et compte',
@@ -36,12 +36,12 @@ const _sections = [
   _Section(
     title: '5. Responsabilité',
     body:
-        'FOJËM met tout en œuvre pour vérifier l\'identité des chauffeurs mais ne peut garantir la conduite de chacun. FOJËM ne saurait être tenu responsable des incidents survenant pendant le trajet, en dehors de son rôle d\'intermédiaire.',
+        'Bokkoo met tout en œuvre pour vérifier l\'identité des chauffeurs mais ne peut garantir la conduite de chacun. Bokkoo ne saurait être tenu responsable des incidents survenant pendant le trajet, en dehors de son rôle d\'intermédiaire.',
   ),
   _Section(
     title: '6. Modification des conditions',
     body:
-        'FOJËM peut faire évoluer les présentes conditions. Les utilisateurs seront informés de toute modification substantielle via l\'application.',
+        'Bokkoo peut faire évoluer les présentes conditions. Les utilisateurs seront informés de toute modification substantielle via l\'application.',
   ),
   _Section(
     title: '7. Contact',

@@ -52,7 +52,7 @@ class _Step {
 /// Connexion / inscription page par page (template fojem-glow-flow) : une
 /// information par écran, barre de progression, transitions animées.
 class StepAuthFlow extends StatefulWidget {
-  /// « Bienvenue chez FOJËM » / « FOJËM Pro ».
+  /// « Bienvenue chez Bokkoo » / « Bokkoo Pro ».
   final String welcomeTitle;
   final String welcomeSubtitle;
   final Future<AuthFailure?> Function(String login, String password) onLogin;
@@ -239,7 +239,13 @@ class _StepAuthFlowState extends State<StepAuthFlow> {
       child: Column(
         children: [
           const RiseIn(
-            child: NeuBox(radius: 36, padding: EdgeInsets.all(18), child: FojemLogo.icon(size: 96)),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(26)),
+                boxShadow: AppColors.floatingShadow,
+              ),
+              child: FojemLogo.icon(size: 112),
+            ),
           ),
           const SizedBox(height: 32),
           RiseIn(
@@ -376,7 +382,7 @@ class _StepAuthFlowState extends State<StepAuthFlow> {
               onTap: _busy ? null : () => _goTo(_mode == _Mode.signup ? _Mode.login : _Mode.signup, 0),
               child: Text.rich(
                 TextSpan(
-                  text: _mode == _Mode.signup ? 'Déjà un compte ? ' : 'Nouveau sur FOJËM ? ',
+                  text: _mode == _Mode.signup ? 'Déjà un compte ? ' : 'Nouveau sur Bokkoo ? ',
                   style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
                   children: [
                     TextSpan(

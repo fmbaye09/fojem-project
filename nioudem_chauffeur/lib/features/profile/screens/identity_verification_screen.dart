@@ -293,7 +293,7 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Un proche à prévenir en cas de problème pendant un trajet. Visible uniquement par l’équipe FOJËM.',
+                                'Un proche à prévenir en cas de problème pendant un trajet. Visible uniquement par l’équipe Bokkoo.',
                                 style: AppTextStyles.caption,
                               ),
                               const SizedBox(height: 12),

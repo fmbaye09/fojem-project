@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
-/// Kit d'interface FOJËM : surfaces blanches à bord fin, champs gris pleins,
+/// Kit d'interface Bokkoo : surfaces blanches à bord fin, champs gris pleins,
 /// un bouton principal dans la couleur de la marque, en-têtes clairs à grand
 /// titre. Les noms viennent de l'ancien style « Glow Flow » (néomorphisme) ;
 /// ils sont gardés pour que les écrans n'aient pas à changer.
@@ -515,7 +515,7 @@ class GlowSegmented<T> extends StatelessWidget {
                       color: v == value ? AppColors.surface : Colors.transparent,
                       borderRadius: BorderRadius.circular(11),
                       boxShadow: v == value
-                          ? const [BoxShadow(color: Color(0x1A072945), blurRadius: 4, offset: Offset(0, 1))]
+                          ? const [BoxShadow(color: Color(0x1A15142C), blurRadius: 4, offset: Offset(0, 1))]
                           : null,
                     ),
                     alignment: Alignment.center,

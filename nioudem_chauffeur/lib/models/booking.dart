@@ -63,7 +63,7 @@ class Booking {
   /// Point proposé par le passager à la place d'un arrêt du trajet.
   final ProposedStop? proposedStop;
 
-  /// Commission FOJËM sur cette réservation (réservée, ou estimée tant
+  /// Commission Bokkoo sur cette réservation (réservée, ou estimée tant
   /// qu'elle attend la réponse du chauffeur) et ce qu'il garde en espèces.
   final double? commission;
   final double? driverKeeps;

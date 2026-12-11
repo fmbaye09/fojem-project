@@ -371,7 +371,7 @@ class _PhoneAuthFlowState extends State<PhoneAuthFlow> {
             style: link,
             recognizer: widget.onOpenPrivacy == null ? null : _privacyTap,
           ),
-          const TextSpan(text: ' de FOJËM.'),
+          const TextSpan(text: ' de Bokkoo.'),
         ],
       ),
     );

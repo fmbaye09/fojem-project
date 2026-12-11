@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône lue par son nom depuis Dart (notifications) : à garder quand les
+     ressources inutilisées sont retirées du build de production. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

@@ -10,10 +10,11 @@ import '../../../core/widgets/animated_brand_logo.dart';
 import '../../../core/widgets/glow.dart';
 import '../../../providers/app_provider.dart';
 
-/// Écran de démarrage animé (template fojem-glow-flow) : logo qui « pop »,
-/// nom et slogan qui montent, barre de chargement. À la fin de l'animation
-/// (et une fois la session restaurée) : accueil si connecté, onboarding à la
-/// première ouverture, sinon écran de bienvenue.
+/// Écran de démarrage animé : le trait écrit « bokkoo », la voiture se pose
+/// au centre du dernier « o », la pastille « Pro » apparaît, puis viennent le
+/// slogan et la barre de chargement. À la fin de l'animation (et une fois la
+/// session restaurée) : accueil si connecté, onboarding à la première
+/// ouverture, sinon écran de bienvenue.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -77,56 +78,31 @@ class _SplashScreenState extends State<SplashScreen> {
                   Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const AnimatedBrandLogo(size: 128),
-                      const SizedBox(height: 40),
-                      RiseIn(
-                        delay: const Duration(milliseconds: 700),
-                        // Nom de l'app chauffeur : « FOJËM Pro », PRO en pastille mangue.
-                        child: Semantics(
-                          label: 'FOJËM Pro',
-                          child: ExcludeSemantics(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'FOJËM',
-                                  style: AppTextStyles.display.copyWith(
-                                    color: AppColors.onPrimary,
-                                    fontSize: 48,
-                                    letterSpacing: -1,
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    gradient: AppColors.ctaGradient,
-                                    borderRadius: BorderRadius.circular(10),
-                                    boxShadow: AppColors.ctaShadow,
-                                  ),
-                                  child: Text(
-                                    'PRO',
-                                    style: AppTextStyles.display.copyWith(
-                                      color: AppColors.onPrimary,
-                                      fontSize: 22,
-                                      letterSpacing: 1,
-                                      height: 1.1,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                      AnimatedBrandLogo(
+                        width: 208,
+                        // Nom de l'app chauffeur : « Bokkoo Pro », Pro en pastille citron.
+                        semanticLabel: 'Bokkoo Pro',
+                        badge: Container(
+                          padding: const EdgeInsets.fromLTRB(10, 3, 10, 5),
+                          decoration: BoxDecoration(
+                            color: AppColors.citron,
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Text(
+                            'Pro',
+                            style: AppTextStyles.title2.copyWith(color: AppColors.brand, height: 1.1),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      RiseIn(
-                        delay: const Duration(milliseconds: 900),
-                        child: Text(
-                          'Publiez vos trajets. Remplissez vos places.',
+                        caption: Text.rich(
+                          const TextSpan(
+                            text: 'Ensemble, c’est moins cher',
+                            children: [TextSpan(text: '.', style: TextStyle(color: AppColors.citron))],
+                          ),
                           textAlign: TextAlign.center,
-                          style: AppTextStyles.bodyLarge.copyWith(
-                            color: AppColors.onPrimary.withValues(alpha: 0.9),
+                          style: AppTextStyles.title2.copyWith(
+                            color: AppColors.papier,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),

@@ -25,7 +25,7 @@ class CodeCheck {
   bool get isNewCustomer => signupToken != null;
 }
 
-/// Authentification des clients contre le backend Laravel FOJËM (Sanctum) :
+/// Authentification des clients contre le backend Laravel Bokkoo (Sanctum) :
 /// numéro de téléphone + code reçu par WhatsApp ou SMS, sans mot de passe.
 /// Firebase Auth ne sert que de pont vers Firestore pour le chat (voir
 /// [ApiAuthService]).

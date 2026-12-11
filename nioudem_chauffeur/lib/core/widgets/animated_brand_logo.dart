@@ -1,124 +1,143 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import 'fojem_logo.dart';
-import 'glow.dart';
 
-/// Logo FOJËM animé du démarrage : la carte « pop » (rebond + légère
-/// rotation), la voiture entre dans le cadre, un anneau de verre pulse
-/// derrière (`animate-logo-pop`, `animate-car-drive`, `animate-ring-pulse`).
+/// Logo Bokkoo animé du démarrage, en écho au logo animé « Rond-point » :
+/// le trait écrit « bokkoo », puis la voiture (le point citron) tourne dans
+/// le dernier « o », le rond-point, et se pose en son centre. Arrivent
+/// ensuite [badge] (« Pro » chez les chauffeurs) et [caption] (le slogan).
+/// Si le téléphone coupe les animations, tout s'affiche d'emblée.
 class AnimatedBrandLogo extends StatefulWidget {
-  final double size;
+  /// Largeur du mot.
+  final double width;
+  final Color color;
+  final Color dotColor;
 
-  const AnimatedBrandLogo({super.key, this.size = 128});
+  /// Ce que lit le lecteur d'écran pour le logo et son badge.
+  final String semanticLabel;
+
+  /// Pastille à droite du mot, centrée sur les « o ».
+  final Widget? badge;
+
+  /// Sous le logo, une fois la voiture arrivée.
+  final Widget? caption;
+
+  const AnimatedBrandLogo({
+    super.key,
+    this.width = 232,
+    this.color = AppColors.papier,
+    this.dotColor = AppColors.citron,
+    this.semanticLabel = 'Bokkoo',
+    this.badge,
+    this.caption,
+  });
 
   @override
   State<AnimatedBrandLogo> createState() => _AnimatedBrandLogoState();
 }
 
-class _AnimatedBrandLogoState extends State<AnimatedBrandLogo> with TickerProviderStateMixin {
-  late final AnimationController _pop =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
-  late final AnimationController _drive =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
-
-  // 0 → 1,12 → 0,96 → 1 ; rotation -12° → 3° → 0.
-  late final Animation<double> _scale = TweenSequence<double>([
-    TweenSequenceItem(tween: Tween(begin: 0.3, end: 1.12), weight: 55),
-    TweenSequenceItem(tween: Tween(begin: 1.12, end: 0.96), weight: 20),
-    TweenSequenceItem(tween: Tween(begin: 0.96, end: 1.0), weight: 25),
-  ]).animate(CurvedAnimation(parent: _pop, curve: Curves.easeOut));
-  late final Animation<double> _turn = TweenSequence<double>([
-    TweenSequenceItem(tween: Tween(begin: -12 / 360, end: 3 / 360), weight: 55),
-    TweenSequenceItem(tween: Tween(begin: 3 / 360, end: 0.0), weight: 45),
-  ]).animate(_pop);
-  late final Animation<double> _opacity =
-      CurvedAnimation(parent: _pop, curve: const Interval(0, 0.5, curve: Curves.easeOut));
-
-  // La voiture arrive de la gauche, dépasse un peu, puis se cale.
-  late final Animation<double> _carX = TweenSequence<double>([
-    TweenSequenceItem(tween: Tween(begin: -1.4, end: 0.06), weight: 60),
-    TweenSequenceItem(tween: Tween(begin: 0.06, end: 0.0), weight: 40),
-  ]).animate(CurvedAnimation(parent: _drive, curve: const Cubic(0.22, 1, 0.36, 1)));
-
-  Timer? _driveStart;
+class _AnimatedBrandLogoState extends State<AnimatedBrandLogo> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2100));
+  bool _started = false;
 
   @override
-  void initState() {
-    super.initState();
-    _driveStart = Timer(const Duration(milliseconds: 300), _drive.forward);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
   }
 
   @override
   void dispose() {
-    _driveStart?.cancel();
-    _pop.dispose();
-    _drive.dispose();
+    _c.dispose();
     super.dispose();
   }
 
+  /// Avancement (0 → 1) de l'étape qui occupe [begin] → [end] de la frise.
+  static double _step(double t, double begin, double end, [Curve curve = Curves.linear]) =>
+      curve.transform(((t - begin) / (end - begin)).clamp(0.0, 1.0));
+
   @override
   Widget build(BuildContext context) {
-    final size = widget.size;
-    final radius = size / 4;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned.fill(child: PulseRing(size: size, radius: radius)),
-          AnimatedBuilder(
-            animation: _pop,
-            builder: (_, child) => Opacity(
-              opacity: _opacity.value,
-              child: Transform.rotate(
-                angle: _turn.value * 2 * 3.141592653589793,
-                child: Transform.scale(scale: _scale.value, child: child),
-              ),
-            ),
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(radius),
-                boxShadow: const [BoxShadow(color: Color(0x4007232F), blurRadius: 40, offset: Offset(0, 20))],
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  AnimatedBuilder(
-                    animation: _drive,
-                    builder: (_, child) => FractionalTranslation(
-                      translation: Offset(_carX.value, 0),
-                      child: child,
-                    ),
-                    child: FojemLogo.icon(size: size * 0.62),
-                  ),
-                  Positioned(
-                    bottom: size * 0.17,
-                    child: Container(
-                      width: size * 0.44,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: AppColors.accent.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    final w = widget.width;
+    final s = w / BokkooMarks.bounds.width;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        final t = _c.value;
+        // 0 → 1 s : le trait écrit le mot.
+        final written = _step(t, 0, 0.48, Curves.easeInOutCubic);
+        // 1 → 1,7 s : la voiture naît au bout du trait, tourne dans le
+        // rond-point en se rapprochant du centre, puis s'y pose en rebondissant.
+        final drive = _step(t, 0.48, 0.80, Curves.easeInOutCubic);
+        final angle = math.pi - 1.5 * math.pi * drive;
+        final radius = BokkooMarks.ringRadius * (1 - drive * drive);
+        final dot = BokkooMarks.dotCentre + Offset(math.cos(angle), math.sin(angle)) * radius;
+        final landing = math.sin(math.pi * _step(t, 0.80, 0.90));
+        final dotScale = _step(t, 0.48, 0.54, Curves.easeOut) * (0.7 + 0.3 * drive) * (1 + 0.25 * landing);
+        final badgeIn = _step(t, 0.80, 0.92, Curves.easeOutBack);
+        final captionIn = _step(t, 0.84, 1, Curves.easeOutCubic);
+
+        Widget mark = CustomPaint(
+          size: Size(w, w * BokkooMarks.aspect),
+          painter: BokkooWordmarkPainter(
+            color: widget.color,
+            dotColor: widget.dotColor,
+            progress: written,
+            dot: t >= 0.48 ? dot : null,
+            dotScale: dotScale,
           ),
-        ],
-      ),
+        );
+        final badge = widget.badge;
+        if (badge != null) {
+          mark = Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              mark,
+              SizedBox(width: 14 * s),
+              // Le centre des « o » est 12 unités sous celui du mot.
+              Transform.translate(
+                offset: Offset(0, 12 * s),
+                child: Opacity(
+                  opacity: badgeIn.clamp(0.0, 1.0),
+                  child: Transform.scale(scale: 0.6 + 0.4 * badgeIn, child: badge),
+                ),
+              ),
+            ],
+          );
+        }
+        final caption = widget.caption;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              label: widget.semanticLabel,
+              image: true,
+              child: ExcludeSemantics(child: mark),
+            ),
+            if (caption != null) ...[
+              const SizedBox(height: 28),
+              Opacity(
+                opacity: captionIn,
+                child: Transform.translate(offset: Offset(0, 8 * (1 - captionIn)), child: caption),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
 
-/// Barre de chargement en verre qui se remplit (`animate-load-bar`).
+/// Barre de chargement en verre qui se remplit de citron (`animate-load-bar`).
 class GlassLoadBar extends StatefulWidget {
   final double width;
   final Duration duration;
@@ -164,7 +183,7 @@ class _GlassLoadBarState extends State<GlassLoadBar> with SingleTickerProviderSt
           widthFactor: Curves.easeInOut.transform(_c.value),
           child: Container(
             decoration: BoxDecoration(
-              color: AppColors.onPrimary,
+              color: AppColors.citron,
               borderRadius: BorderRadius.circular(3),
             ),
           ),

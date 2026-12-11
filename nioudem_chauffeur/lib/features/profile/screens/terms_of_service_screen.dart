@@ -15,11 +15,11 @@ class TermsOfServiceScreen extends StatelessWidget {
   static const _sections = [
     (
       'Objet',
-      'FOJËM Pro permet aux conducteurs de proposer des trajets de covoiturage interurbain au Sénégal et de gérer les réservations des passagers. L\'utilisation de l\'application implique l\'acceptation des présentes conditions.',
+      'Bokkoo Pro permet aux conducteurs de proposer des trajets de covoiturage interurbain au Sénégal et de gérer les réservations des passagers. L\'utilisation de l\'application implique l\'acceptation des présentes conditions.',
     ),
     (
       'Inscription et vérification',
-      'Le chauffeur s\'engage à fournir des informations exactes (identité, permis de conduire, véhicule) et à maintenir son profil à jour. FOJËM se réserve le droit de suspendre un compte en cas d\'information erronée ou de comportement contraire aux présentes conditions.',
+      'Le chauffeur s\'engage à fournir des informations exactes (identité, permis de conduire, véhicule) et à maintenir son profil à jour. Bokkoo se réserve le droit de suspendre un compte en cas d\'information erronée ou de comportement contraire aux présentes conditions.',
     ),
     (
       'Publication de trajets',
@@ -27,15 +27,15 @@ class TermsOfServiceScreen extends StatelessWidget {
     ),
     (
       'Paiement',
-      'Le règlement des courses s\'effectue actuellement en espèces directement entre le passager et le chauffeur. FOJËM ne s\'interpose pas dans cette transaction et n\'est pas responsable des litiges financiers entre utilisateurs.',
+      'Le règlement des courses s\'effectue actuellement en espèces directement entre le passager et le chauffeur. Bokkoo ne s\'interpose pas dans cette transaction et n\'est pas responsable des litiges financiers entre utilisateurs.',
     ),
     (
       'Responsabilité',
-      'FOJËM agit comme intermédiaire de mise en relation et ne saurait être tenu responsable des dommages survenus pendant un trajet, sous réserve des dispositions légales applicables.',
+      'Bokkoo agit comme intermédiaire de mise en relation et ne saurait être tenu responsable des dommages survenus pendant un trajet, sous réserve des dispositions légales applicables.',
     ),
     (
       'Modification des conditions',
-      'FOJËM peut être amené à modifier ces conditions. Les utilisateurs seront informés de toute mise à jour significative.',
+      'Bokkoo peut être amené à modifier ces conditions. Les utilisateurs seront informés de toute mise à jour significative.',
     ),
   ];
 

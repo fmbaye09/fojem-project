@@ -353,7 +353,7 @@ class _TripContent extends StatelessWidget {
               const Divider(indent: 56),
               const _InfoTile(
                 icon: Icons.verified_user_outlined,
-                title: 'Chauffeur vérifié par FOJËM',
+                title: 'Chauffeur vérifié par Bokkoo',
                 subtitle: 'Pièce d’identité, permis et véhicule contrôlés.',
               ),
             ],
@@ -423,7 +423,7 @@ class _DriverCard extends StatelessWidget {
                 if (driver.rating > 0)
                   StarRating(rating: driver.rating, size: 14, reviewCount: driver.ratingCount > 0 ? driver.ratingCount : null)
                 else
-                  Text('Nouveau sur FOJËM', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700)),
+                  Text('Nouveau sur Bokkoo', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700)),
                 if (details.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Row(

@@ -64,7 +64,7 @@ class _DriverBadge extends StatelessWidget {
           SizedBox(height: radius * 0.12),
           Text(
             'Chauffeur',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
               fontSize: radius * 0.42,
               fontWeight: FontWeight.w600,
               color: Colors.white,
@@ -101,7 +101,7 @@ class _AvailableDot extends StatelessWidget {
         child: Center(
           child: Text(
             seat.config.label,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
               fontSize: radius * 0.82,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -155,7 +155,7 @@ class _SelectedDot extends StatelessWidget {
         child: Center(
           child: Text(
             seat.config.label,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
               fontSize: radius * 0.90,
               fontWeight: FontWeight.w700,
               color: Colors.white,

@@ -308,7 +308,7 @@ class _FojemAppState extends State<FojemApp> with WidgetsBindingObserver {
         ChangeNotifierProvider(create: (_) => SearchProvider()),
       ],
       child: MaterialApp.router(
-        title: 'FOJËM',
+        title: 'Bokkoo',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         routerConfig: _router,

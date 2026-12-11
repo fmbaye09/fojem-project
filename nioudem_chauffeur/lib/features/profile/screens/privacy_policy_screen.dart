@@ -35,7 +35,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
     ),
     (
       'Vos droits',
-      'Vous pouvez demander la consultation, la correction ou la suppression de vos données personnelles en contactant le support FOJËM.',
+      'Vous pouvez demander la consultation, la correction ou la suppression de vos données personnelles en contactant le support Bokkoo.',
     ),
   ];
 

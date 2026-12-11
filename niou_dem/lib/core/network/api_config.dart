@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Configuration centralisée du backend Laravel FOJËM.
+/// Configuration centralisée du backend Laravel Bokkoo.
 ///
 /// [baseUrl] pointe par défaut vers le serveur ; voir sa documentation pour
 /// viser un backend local.

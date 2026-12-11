@@ -65,7 +65,7 @@ class ProfileHeroCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     gradient: AppColors.brandGradient,
                     border: Border.all(color: AppColors.surface, width: 4),
-                    boxShadow: const [BoxShadow(color: Color(0x3307232F), blurRadius: 14, offset: Offset(0, 6))],
+                    boxShadow: const [BoxShadow(color: Color(0x3315142C), blurRadius: 14, offset: Offset(0, 6))],
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: photoUrl != null && photoUrl!.isNotEmpty

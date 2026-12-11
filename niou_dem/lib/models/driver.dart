@@ -106,7 +106,7 @@ class Driver {
           : subRatings.reduce((a, b) => a + b) / subRatings.length;
       return Review(
         id: reviewMap['id'] as String? ?? '',
-        authorName: 'Voyageur FOJËM',
+        authorName: 'Voyageur Bokkoo',
         rating: avgRating.toDouble(),
         comment: reviewMap['comment'] as String? ?? '',
         date: DateTime.tryParse(reviewMap['created_at'] as String? ?? '') ?? DateTime.now(),

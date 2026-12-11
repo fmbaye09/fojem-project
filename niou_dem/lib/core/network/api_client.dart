@@ -4,7 +4,7 @@ import '../storage/secure_token_storage.dart';
 import 'api_config.dart';
 import 'api_exception.dart';
 
-/// Client HTTP unique vers le backend Laravel FOJËM.
+/// Client HTTP unique vers le backend Laravel Bokkoo.
 ///
 /// - Ajoute automatiquement `Authorization: Bearer <token>` (sauf sur
 ///   `/auth/register` et `/auth/login`, qui n'ont pas encore de token).
@@ -125,7 +125,7 @@ class ApiClient {
         );
       case DioExceptionType.connectionError:
         return const ApiException(
-          'Impossible de joindre le serveur FOJËM. Vérifiez votre connexion internet.',
+          'Impossible de joindre le serveur Bokkoo. Vérifiez votre connexion internet.',
         );
       case DioExceptionType.badCertificate:
         return const ApiException('Connexion sécurisée refusée par le serveur.');
@@ -166,7 +166,7 @@ class ApiClient {
     if (status == 403 && body is! Map) message = 'Action non autorisée.';
     if (status == 429) message = 'Trop de tentatives. Réessayez dans quelques instants.';
     if (status != null && status >= 500) {
-      message = 'Le serveur FOJËM rencontre un problème. Réessayez plus tard.';
+      message = 'Le serveur Bokkoo rencontre un problème. Réessayez plus tard.';
     }
 
     return ApiException(message, statusCode: status, fieldErrors: fieldErrors);

@@ -28,7 +28,7 @@ class SelectionBubble extends StatelessWidget {
           ),
           child: Text(
             'Place #$seatLabel - Sélectionnée',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.outfit(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: const Color(0xFF1A1A18),

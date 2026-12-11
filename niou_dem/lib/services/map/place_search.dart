@@ -22,7 +22,7 @@ class PlaceSuggestion {
 }
 
 /// Recherche d'un départ, d'une arrivée ou d'un arrêt : les villes du
-/// Sénégal, puis les lieux de rendez-vous connus de FOJËM (gares routières,
+/// Sénégal, puis les lieux de rendez-vous connus de Bokkoo (gares routières,
 /// péages, ronds-points, stations), puis les adresses OpenStreetMap, moins
 /// fiables pour ces lieux mais complètes pour le reste.
 class PlaceSearch {
@@ -102,7 +102,7 @@ class PlaceSearch {
             final kind = _kindOf(place['kind'] as String?);
             final name = (place['name'] as String? ?? '').trim();
             final address = (place['address'] as String?)?.trim();
-            // Point FOJËM : l'adresse dit où s'arrêter (« Station Shell · … »).
+            // Point Bokkoo : l'adresse dit où s'arrêter (« Station Shell · … »).
             final where = kind == PlaceKind.fojemPoint
                 ? address
                 : address != null && address.contains(',')
@@ -112,7 +112,7 @@ class PlaceSearch {
               location: GeoLocation(
                 lat: (place['lat'] as num).toDouble(),
                 lng: (place['lng'] as num).toDouble(),
-                // Un point FOJËM se nomme lui-même : c'est ce que verront les passagers.
+                // Un point Bokkoo se nomme lui-même : c'est ce que verront les passagers.
                 address: kind == PlaceKind.fojemPoint || address == null || address.isEmpty ? name : address,
                 locality: name,
               ),
@@ -166,7 +166,7 @@ class PlaceSearch {
   static String _kindLabel(PlaceKind kind) {
     switch (kind) {
       case PlaceKind.fojemPoint:
-        return 'Point FOJËM conseillé';
+        return 'Point Bokkoo conseillé';
       case PlaceKind.busStation:
         return 'Gare routière';
       case PlaceKind.toll:
