@@ -19,6 +19,7 @@ import '../../../core/widgets/countdown.dart';
 import '../../../core/widgets/driver_avatar.dart';
 import '../../../core/widgets/meeting_point_card.dart';
 import '../../../core/widgets/sos.dart';
+import '../../../core/widgets/trip_card.dart' show formatFcfa;
 import '../../../models/booking.dart';
 import '../../../models/trip.dart';
 import '../../../models/trip_stop.dart';
@@ -448,23 +449,28 @@ class _DriverContactCard extends StatelessWidget {
                   children: [
                     Text(driver?.name ?? 'Chauffeur', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodyLargeSemibold),
                     Text(car.isEmpty ? 'Véhicule vérifié' : car, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.caption),
+                    if (vehicle != null && vehicle.plateNumber.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      // La plaque, pour reconnaître la voiture au point de
+                      // rendez-vous. Sous la voiture : le nom garde toute la
+                      // largeur, même en grande police.
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: AppColors.ink, width: 1.5),
+                        ),
+                        child: Text(
+                          vehicle.plateNumber,
+                          maxLines: 1,
+                          style: AppTextStyles.caption.copyWith(color: AppColors.ink, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.4),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
-              if (vehicle != null && vehicle.plateNumber.isNotEmpty)
-                // La plaque, pour reconnaître la voiture au point de rendez-vous.
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.ink, width: 1.5),
-                  ),
-                  child: Text(
-                    vehicle.plateNumber,
-                    style: AppTextStyles.caption.copyWith(color: AppColors.ink, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.4),
-                  ),
-                ),
             ],
           ),
           const SizedBox(height: 14),
@@ -666,7 +672,7 @@ class _TripInfoCard extends StatelessWidget {
           _InfoRow(
             icon: Icons.payments_outlined,
             label: 'Tarif',
-            value: '${perSeat.round()} FCFA / place',
+            value: '${formatFcfa(perSeat)} / place',
           ),
         ],
       ),
@@ -688,9 +694,8 @@ class _InfoRow extends StatelessWidget {
         Icon(icon, size: 18, color: AppColors.textSecondary),
         const SizedBox(width: AppSpacing.sm),
         Text(label, style: AppTextStyles.caption),
-        const Spacer(),
+        const SizedBox(width: 12),
         Expanded(
-          flex: 2,
           child: Text(
             value,
             textAlign: TextAlign.end,
@@ -707,40 +712,44 @@ class _SupportSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: AppSpacing.cardPadding,
-      decoration: AppColors.cardDecoration,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const Icon(Icons.help_outline, color: AppColors.primary, size: 28),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+    // Toute la carte ouvre l'assistance : pas de petit bouton qui écrase
+    // le texte sur les petits écrans ou en grande police.
+    return Semantics(
+      button: true,
+      label: 'Besoin d\'aide ? Contacter l\'assistance',
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => context.push('/support'),
+          child: Ink(
+            padding: AppSpacing.cardPadding,
+            decoration: AppColors.cardDecoration,
+            child: Row(
               children: [
-                Text('Besoin d\'aide ?', style: AppTextStyles.bodyLargeSemibold),
-                const SizedBox(height: 2),
-                Text(
-                  'Notre assistance est disponible 24/7.',
-                  style: AppTextStyles.caption,
+                const Icon(Icons.help_outline, color: AppColors.primary, size: 28),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Besoin d\'aide ?', style: AppTextStyles.bodyLargeSemibold),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Notre assistance est disponible 24/7.',
+                        style: AppTextStyles.caption,
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(width: 8),
+                const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          OutlinedButton(
-            onPressed: () => context.push('/support'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              minimumSize: const Size(0, 36),
-            ),
-            child: const Text('Contacter'),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -928,9 +937,7 @@ class _LiveTrackingMapState extends State<_LiveTrackingMap> {
                   mapController: _controller,
                   options: MapOptions(
                     initialCameraFit: _fit,
-                    interactionOptions: const InteractionOptions(
-                      flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                    ),
+                    interactionOptions: kEmbeddedMapInteraction,
                   ),
                   children: [
                     const FojemTileLayer(),
@@ -1119,7 +1126,6 @@ class _LocationShareCard extends StatelessWidget {
               ),
               Switch(
                 value: active,
-                activeThumbColor: AppColors.success,
                 onChanged: (v) => _toggle(context, v),
               ),
             ],

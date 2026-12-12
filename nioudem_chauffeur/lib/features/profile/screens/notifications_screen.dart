@@ -228,16 +228,16 @@ class _NotificationCard extends StatelessWidget {
     switch (notification.type) {
       case 'booking_confirmed':
       case 'booking_completed':
-        return const Color(0xFFE8F5E9);
+        return AppColors.successSurface;
       case 'booking_rejected':
       case 'booking_cancelled':
-        return const Color(0xFFFFEBEE);
+        return AppColors.dangerSurface;
       case 'chat_message':
-        return const Color(0xFFE3F2FD);
+        return AppColors.primarySurface;
       case 'booking_new':
         return AppColors.primarySurface;
       case 'document_status':
-        return const Color(0xFFFFF3E0);
+        return AppColors.amberSurface;
       default:
         return AppColors.background;
     }
@@ -247,16 +247,16 @@ class _NotificationCard extends StatelessWidget {
     switch (notification.type) {
       case 'booking_confirmed':
       case 'booking_completed':
-        return const Color(0xFF2E7D32);
+        return AppColors.success;
       case 'booking_rejected':
       case 'booking_cancelled':
         return AppColors.danger;
       case 'chat_message':
-        return const Color(0xFF1976D2);
+        return AppColors.primary;
       case 'booking_new':
         return AppColors.primary;
       case 'document_status':
-        return Colors.orange.shade800;
+        return AppColors.amber;
       default:
         return AppColors.textSecondary;
     }

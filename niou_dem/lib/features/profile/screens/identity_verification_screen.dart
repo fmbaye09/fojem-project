@@ -10,6 +10,7 @@ import '../../../core/widgets/fojem_button.dart';
 import '../../../core/widgets/fojem_text_field.dart';
 import '../../../providers/app_provider.dart';
 import '../../../services/identity_verification_repository.dart';
+import '../../../core/widgets/glow.dart';
 
 enum DocumentChoice {
   idCard,
@@ -189,13 +190,7 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Vérification d’identité'),
-        leading: IconButton(
-          onPressed: () => context.pop(),
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
-      ),
+      appBar: BrandAppBar(title: 'Vérification d’identité', onBack: () => context.pop()),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
           : SingleChildScrollView(

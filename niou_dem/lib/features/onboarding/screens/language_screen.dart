@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/services/language_preference.dart';
+import '../../../core/widgets/glow.dart';
 
 class _Language {
   final String code;
@@ -78,14 +79,9 @@ class _LanguageScreenState extends State<LanguageScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Langue'),
-        leading: IconButton(
-          onPressed: () => context.canPop()
-              ? context.pop()
-              : context.go('/profile/settings'),
-          icon: const Icon(Icons.arrow_back),
-        ),
+      appBar: BrandAppBar(
+        title: 'Langue',
+        onBack: () => context.canPop() ? context.pop() : context.go('/profile/settings'),
       ),
       body: SafeArea(
         child: Padding(

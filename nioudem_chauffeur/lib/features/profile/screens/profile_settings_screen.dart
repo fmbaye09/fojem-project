@@ -135,7 +135,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               name: user?.name ?? 'Chauffeur',
               subtitle: user == null
                   ? null
-                  : (user.phoneNumber.isNotEmpty ? user.phoneNumber : user.email),
+                  : (user.phoneNumber.isNotEmpty ? formatPhoneNumber(user.phoneNumber) : user.email),
               photoUrl: user?.photoUrl,
               isUploadingPhoto: _isUploadingPhoto,
               onEditPhoto: _changePhoto,

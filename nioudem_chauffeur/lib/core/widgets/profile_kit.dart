@@ -1,8 +1,20 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import 'driver_avatar.dart' show ProfilePhoto, initialsOf;
 import 'glow.dart';
+
+/// Numéro lisible : « +221700000902 » → « +221 70 000 09 02 ». Les numéros
+/// d'un autre format sont rendus tels quels.
+String formatPhoneNumber(String raw) {
+  final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+  final local = digits.startsWith('221') && digits.length == 12
+      ? digits.substring(3)
+      : (digits.length == 9 ? digits : null);
+  if (local == null) return raw;
+  final parts = [local.substring(0, 2), local.substring(2, 5), local.substring(5, 7), local.substring(7)];
+  return '+221\u00A0${parts.join('\u00A0')}';
+}
 
 /// Statistique de la carte de profil (« ★ 4,9 · Note »).
 class ProfileStat {
@@ -58,23 +70,13 @@ class ProfileHeroCard extends StatelessWidget {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Container(
-                  width: 84,
-                  height: 84,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: AppColors.brandGradient,
-                    border: Border.all(color: AppColors.surface, width: 4),
-                    boxShadow: const [BoxShadow(color: Color(0x3315142C), blurRadius: 14, offset: Offset(0, 6))],
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: photoUrl != null && photoUrl!.isNotEmpty
-                      ? CachedNetworkImage(
-                          imageUrl: photoUrl!,
-                          fit: BoxFit.cover,
-                          errorWidget: (_, __, ___) => _Initials(name: name),
-                        )
-                      : _Initials(name: name),
+                ProfilePhoto(
+                  name: name,
+                  photoUrl: photoUrl,
+                  size: 84,
+                  gradient: AppColors.brandGradient,
+                  shadow: const [BoxShadow(color: Color(0x3315142C), blurRadius: 14, offset: Offset(0, 6))],
+                  placeholder: _Initials(name: name),
                 ),
                 if (isUploadingPhoto)
                   Container(
@@ -128,13 +130,32 @@ class ProfileHeroCard extends StatelessWidget {
             const SizedBox(height: 18),
             const Divider(height: 1, color: AppColors.border),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                for (var i = 0; i < infos.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 12),
-                  Expanded(child: _InfoTile(info: infos[i])),
-                ],
-              ],
+            // Côte à côte s'il y a la place, l'une sous l'autre sur un
+            // écran étroit (ou en grande police) : le numéro de téléphone
+            // reste lisible en entier.
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final scale = MediaQuery.textScalerOf(context).scale(1);
+                final sideBySide = constraints.maxWidth / infos.length >= 150 * scale;
+                if (sideBySide) {
+                  return Row(
+                    children: [
+                      for (var i = 0; i < infos.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 12),
+                        Expanded(child: _InfoTile(info: infos[i])),
+                      ],
+                    ],
+                  );
+                }
+                return Column(
+                  children: [
+                    for (var i = 0; i < infos.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 12),
+                      _InfoTile(info: infos[i]),
+                    ],
+                  ],
+                );
+              },
             ),
           ],
         ],
@@ -150,15 +171,10 @@ class _Initials extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    final initials = parts.isEmpty
-        ? '?'
-        : parts.length == 1
-            ? parts.first[0].toUpperCase()
-            : (parts.first[0] + parts.last[0]).toUpperCase();
     return Center(
       child: Text(
-        initials,
+        initialsOf(name),
+        textScaler: TextScaler.noScaling,
         style: AppTextStyles.title1.copyWith(color: AppColors.onPrimary, fontSize: 28),
       ),
     );
@@ -222,11 +238,18 @@ class _InfoTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(info.label.toUpperCase(),
-                  style: AppTextStyles.label.copyWith(color: AppColors.textMuted, fontSize: 10.5, letterSpacing: 0.6)),
-              Text(info.value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySemibold.copyWith(fontWeight: FontWeight.w700)),
+                  style: AppTextStyles.label.copyWith(color: AppColors.textMuted, fontSize: 10.5, letterSpacing: 0.6)),
+              // Réduit plutôt que tronqué : un numéro de téléphone doit rester
+              // lisible en entier, même sur un petit écran.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(info.value,
+                    maxLines: 1,
+                    style: AppTextStyles.bodySemibold.copyWith(fontWeight: FontWeight.w700)),
+              ),
             ],
           ),
         ),
@@ -318,7 +341,7 @@ class _MenuRow extends StatelessWidget {
                   Text(item.title, style: AppTextStyles.bodyLargeSemibold.copyWith(fontWeight: FontWeight.w700)),
                   if (item.subtitle != null)
                     Text(item.subtitle!,
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.caption),
+                        maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.caption),
                 ],
               ),
             ),

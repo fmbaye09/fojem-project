@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'core/events/data_refresh.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/app_frame.dart';
 import 'providers/app_provider.dart';
 import 'features/onboarding/screens/splash_screen.dart';
 import 'features/onboarding/screens/auth_screen.dart';
@@ -274,6 +275,7 @@ class _FojemAppState extends State<FojemApp> with WidgetsBindingObserver {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         routerConfig: _router,
+        builder: (context, child) => AppFrame(child: child ?? const SizedBox.shrink()),
         locale: const Locale('fr', 'FR'),
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,

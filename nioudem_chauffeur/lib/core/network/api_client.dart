@@ -71,12 +71,14 @@ class ApiClient {
   /// bonne frontière quand `data` est un [FormData]. Délai d'envoi allongé :
   /// une photo de quelques Mo sur réseau mobile dépasse vite les délais
   /// pensés pour du JSON.
-  Future<Map<String, dynamic>> postMultipart(String path, FormData data) =>
+  /// [onSendProgress] suit l'envoi (octets envoyés, total).
+  Future<Map<String, dynamic>> postMultipart(String path, FormData data, {ProgressCallback? onSendProgress}) =>
       _request(
         () => _dio.post(
           path,
           data: data,
           options: Options(sendTimeout: ApiConfig.uploadTimeout),
+          onSendProgress: onSendProgress,
         ),
         signalPath: path,
       );

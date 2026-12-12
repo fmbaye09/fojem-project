@@ -129,15 +129,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
+          // La poignée du thème donne déjà l'espace du haut.
           padding: EdgeInsets.only(
             left: AppSpacing.lg,
             right: AppSpacing.lg,
-            top: AppSpacing.lg,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + AppSpacing.xl,
           ),
           child: Column(
@@ -166,10 +163,13 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               const SizedBox(height: AppSpacing.md),
               Text('Numéro de téléphone', style: AppTextStyles.bodySemibold),
               const SizedBox(height: AppSpacing.xs),
-              Row(
+              // Indicatif et numéro à la même hauteur, quelle que soit la
+              // taille du texte.
+              IntrinsicHeight(
+                child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    height: 52,
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                     decoration: BoxDecoration(
                       color: AppColors.background,
@@ -196,6 +196,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     ),
                   ),
                 ],
+              ),
               ),
               if (errorText != null) ...[
                 const SizedBox(height: AppSpacing.sm),
@@ -332,7 +333,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   icon: Icons.phone_rounded,
                   color: AppColors.primaryGlow,
                   label: 'Téléphone',
-                  value: (user?.phoneNumber.isNotEmpty ?? false) ? user!.phoneNumber : '–',
+                  value: (user?.phoneNumber.isNotEmpty ?? false) ? formatPhoneNumber(user!.phoneNumber) : '–',
                 ),
               ],
             ),

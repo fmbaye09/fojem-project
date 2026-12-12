@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/events/data_refresh.dart';
@@ -12,6 +13,8 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/glow.dart';
 import '../../../core/widgets/skeleton_loader.dart';
 import '../../../core/widgets/trip_card.dart' show formatFcfa;
+import '../../../core/widgets/welcome_bonus_invite.dart';
+import '../../../providers/app_provider.dart';
 import '../../../services/wallet_repository.dart';
 import '../widgets/credit_sheets.dart';
 
@@ -170,6 +173,7 @@ class _CreditScreenState extends State<CreditScreen> with AutoRefresh<CreditScre
   @override
   Widget build(BuildContext context) {
     final credit = _credit;
+    final user = context.watch<AppProvider>().user;
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: BrandAppBar(
@@ -189,7 +193,14 @@ class _CreditScreenState extends State<CreditScreen> with AutoRefresh<CreditScre
                       padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
                       children: [
                         _BalanceCard(credit: credit),
-                        if (credit.isEmpty || credit.isLow) ...[
+                        if (user != null && !user.isApprovedDriver && !user.isPendingReview) ...[
+                          // Pas encore validé : le cadeau de bienvenue, pas d'alerte de crédit.
+                          const SizedBox(height: 12),
+                          WelcomeBonusInvite(
+                            rejected: user.isRejectedDriver,
+                            onAction: () => context.push('/profile/identity'),
+                          ),
+                        ] else if (user?.isApprovedDriver == true && (credit.isEmpty || credit.isLow)) ...[
                           const SizedBox(height: 12),
                           _CreditBanner(empty: credit.isEmpty),
                         ],
@@ -204,7 +215,7 @@ class _CreditScreenState extends State<CreditScreen> with AutoRefresh<CreditScre
                               flex: 3,
                               child: GlowButton(
                                 label: 'Recharger',
-                                icon: Icons.add_rounded,
+                                leadingIcon: Icons.add_rounded,
                                 onPressed: () => _openRecharge(),
                               ),
                             ),

@@ -239,7 +239,7 @@ class AppTheme {
           (states) => states.contains(WidgetState.selected) ? Colors.white : AppColors.surface,
         ),
         trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? AppColors.success : AppColors.borderStrong,
+          (states) => states.contains(WidgetState.selected) ? AppColors.brand : AppColors.borderStrong,
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),

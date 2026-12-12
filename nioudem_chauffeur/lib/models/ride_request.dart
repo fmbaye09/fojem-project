@@ -1,4 +1,5 @@
 import '../core/geo/geo_location.dart';
+import '../core/network/api_config.dart';
 import '../core/geo/senegal_city_coordinates.dart';
 
 enum RideRequestStatus { open, matched, closed }
@@ -35,6 +36,7 @@ class RideRequest {
   final String id;
   final String passengerId;
   final String passengerName;
+  final String? passengerPhotoUrl;
   final GeoLocation origin;
   final GeoLocation destination;
   final DateTime desiredDateTime;
@@ -47,6 +49,7 @@ class RideRequest {
     required this.id,
     required this.passengerId,
     required this.passengerName,
+    this.passengerPhotoUrl,
     required this.origin,
     required this.destination,
     required this.desiredDateTime,
@@ -79,6 +82,7 @@ class RideRequest {
       passengerName: (passenger?['full_name'] as String?)?.isNotEmpty == true
           ? passenger!['full_name'] as String
           : 'Passager',
+      passengerPhotoUrl: ApiConfig.resolveMediaUrl(passenger?['profile_photo_url'] as String?),
       origin: GeoLocation(
         lat: originLat,
         lng: originLng,

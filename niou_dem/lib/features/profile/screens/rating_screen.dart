@@ -13,6 +13,7 @@ import '../../../providers/app_provider.dart';
 import '../../../services/booking_repository.dart';
 import '../../../services/review_repository.dart';
 import '../../../services/trip_repository.dart';
+import '../../../core/widgets/glow.dart';
 
 class RatingScreen extends StatefulWidget {
   final String tripId;
@@ -166,10 +167,7 @@ class _RatingScreenState extends State<RatingScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Évaluer le trajet'),
-        automaticallyImplyLeading: false,
-      ),
+      appBar: const BrandAppBar(title: 'Évaluer le trajet'),
       body: Column(
         children: [
           Expanded(

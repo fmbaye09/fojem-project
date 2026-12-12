@@ -13,6 +13,7 @@ import '../../../core/widgets/countdown.dart';
 import '../../../core/widgets/en_route_switch.dart';
 import '../../../core/widgets/trip_card.dart' show formatDayLabel, formatFcfa;
 import '../../../core/widgets/fojem_button.dart';
+import '../../../core/widgets/driver_avatar.dart';
 import '../../../core/widgets/glow.dart';
 import '../../../core/widgets/sos.dart';
 import '../../../models/booking.dart';
@@ -26,6 +27,7 @@ import '../../../services/trip_repository.dart';
 import '../../../services/vehicle_repository.dart';
 import '../departure_status.dart';
 import '../widgets/complete_trip_sheet.dart';
+import '../widgets/drop_off_view.dart';
 import '../widgets/passenger_tile.dart';
 
 /// Détail d'un trajet côté chauffeur : carte récapitulative enrichie,
@@ -443,6 +445,25 @@ class _TripManageScreenState extends State<TripManageScreen> with AutoRefresh<Tr
     );
   }
 
+  List<DropOff> get _dropOffs {
+    final trip = _trip;
+    return trip == null ? const [] : dropOffsFor(trip, _confirmed);
+  }
+
+  /// Le passager est descendu : sa réservation est terminée (la commission
+  /// réservée est prélevée côté serveur).
+  Future<void> _confirmDropOff(Booking booking) async {
+    try {
+      await BookingRepository().complete(booking.id);
+      if (!mounted) return;
+      setState(() => _confirmed.removeWhere((b) => b.id == booking.id));
+      _load(silent: true);
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+    }
+  }
+
   /// L'action du moment, fixée en bas de l'écran : démarrer (dès qu'un
   /// passager est confirmé), puis terminer.
   Widget? get _mainAction {
@@ -473,6 +494,11 @@ class _TripManageScreenState extends State<TripManageScreen> with AutoRefresh<Tr
 
   @override
   Widget build(BuildContext context) {
+    // Arrivé à un arrêt de descente : seulement les passagers à déposer.
+    final dropOffs = _isLoading ? const <DropOff>[] : _dropOffs;
+    if (dropOffs.isNotEmpty) {
+      return DropOffView(dropOffs: dropOffs, onConfirm: _confirmDropOff);
+    }
     return Scaffold(
       backgroundColor: AppColors.background,
       bottomNavigationBar: _isLoading ? null : _mainAction,
@@ -494,35 +520,51 @@ class _TripManageScreenState extends State<TripManageScreen> with AutoRefresh<Tr
                         scrolledUnderElevation: 0.5,
                         automaticallyImplyLeading: false,
                         titleSpacing: 16,
-                        title: Row(
-                          children: [
-                            GlassIconButton(
-                              icon: Icons.arrow_back_rounded,
-                              tooltip: 'Retour',
-                              onPressed: () => context.canPop() ? context.pop() : context.go('/trips'),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    '${_trip!.departure} → ${_trip!.arrival}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTextStyles.title2.copyWith(fontSize: 19),
-                                  ),
-                                  Text(
-                                    '${formatDayLabel(_trip!.departureTime)} · ${DateFormat('HH:mm').format(_trip!.departureTime)}',
-                                    style: AppTextStyles.caption,
-                                  ),
-                                ],
+                        // En-tête fixe : la police grandit un peu moins que
+                        // le contenu pour tenir dans sa hauteur.
+                        title: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: 1.15,
+                          child: Row(
+                            children: [
+                              GlassIconButton(
+                                icon: Icons.arrow_back_rounded,
+                                tooltip: 'Retour',
+                                onPressed: () => context.canPop() ? context.pop() : context.go('/trips'),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            _TripStatusBadge(status: _trip!.status),
-                          ],
+                              const SizedBox(width: 12),
+                              // Le statut passe sous le trajet : le nom du
+                              // départ garde toute la largeur.
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '${_trip!.departure} → ${_trip!.arrival}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTextStyles.title2.copyWith(fontSize: 19),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            '${formatDayLabel(_trip!.departureTime)} · ${DateFormat('HH:mm').format(_trip!.departureTime)}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: AppTextStyles.caption,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        _TripStatusBadge(status: _trip!.status),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
 
@@ -572,7 +614,10 @@ class _TripManageScreenState extends State<TripManageScreen> with AutoRefresh<Tr
 
                             // ── Actions row: Scanner + Demandes ──
                             if (_trip!.status == TripStatus.upcoming || _trip!.status == TripStatus.inProgress) ...[
-                              Row(
+                              // Les deux tuiles gardent la même hauteur.
+                              IntrinsicHeight(
+                                child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Expanded(
                                     child: _ActionCard(
@@ -599,6 +644,7 @@ class _TripManageScreenState extends State<TripManageScreen> with AutoRefresh<Tr
                                     ),
                                   ),
                                 ],
+                              ),
                               ),
                               const SizedBox(height: 16),
                               EnRouteSwitch(
@@ -791,7 +837,7 @@ class _TripStatusBadge extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: surface,
         borderRadius: BorderRadius.circular(20),
@@ -799,11 +845,11 @@ class _TripStatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 6),
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 4),
           Text(
             label,
-            style: AppTextStyles.bodySemibold.copyWith(color: color, fontSize: 13),
+            style: AppTextStyles.caption.copyWith(color: color, fontSize: 12, fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -841,14 +887,14 @@ class _QuickStatsRow extends StatelessWidget {
             icon: Icons.people_alt_rounded,
             value: '$confirmedCount',
             label: 'Confirmés',
-            color: const Color(0xFF3498DB),
+            color: AppColors.primary,
           )),
           Container(width: 1, height: 40, color: AppColors.border),
           Expanded(child: _StatItem(
             icon: Icons.payments_outlined,
             value: formatFcfa(trip.pricePerSeat),
             label: 'Par place',
-            color: const Color(0xFFE67E22),
+            color: AppColors.primary,
           )),
         ],
       ),
@@ -865,13 +911,23 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Icon(icon, size: 22, color: color),
-        const SizedBox(height: 6),
-        Text(value, style: AppTextStyles.bodySemibold.copyWith(fontSize: 15)),
-        Text(label, style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
-      ],
+    // Une valeur longue (« 12 500 FCFA ») rétrécit au lieu de se couper.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Column(
+        children: [
+          Icon(icon, size: 22, color: color),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value, maxLines: 1, softWrap: false, style: AppTextStyles.bodySemibold.copyWith(fontSize: 15)),
+          ),
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
+        ],
+      ),
     );
   }
 }
@@ -951,10 +1007,10 @@ class _TripInfoCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3E0),
+                  color: AppColors.amberSurface,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.calendar_today_rounded, size: 18, color: Color(0xFFE67E22)),
+                child: const Icon(Icons.calendar_today_rounded, size: 18, color: AppColors.amber),
               ),
               const SizedBox(width: 12),
               Column(
@@ -1013,7 +1069,7 @@ class _VehicleCard extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: const Color(0xFFF0F4F0),
+              color: AppColors.primarySurface,
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(Icons.directions_car_rounded, size: 28, color: AppColors.primary),
@@ -1143,6 +1199,7 @@ class _ActionCard extends StatelessWidget {
                     child: Center(
                       child: Text(
                         '$badge',
+                        textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -1298,7 +1355,7 @@ class _StopSection extends StatelessWidget {
               children: [
                 for (final b in alighting)
                   Chip(
-                    avatar: const Icon(Icons.logout_rounded, size: 16, color: AppColors.textSecondary),
+                    avatar: DriverAvatar(name: b.passengerName, photoUrl: b.passengerPhotoUrl, size: 24),
                     label: Text(
                       b.passengerName.isEmpty ? 'Passager' : b.passengerName,
                       style: AppTextStyles.caption,

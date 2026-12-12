@@ -53,6 +53,9 @@ class DriverDocumentRepository {
     String? emergencyContactName,
     String? emergencyContactPhone,
     required Map<DriverDocumentType, OnboardingFile> files,
+
+    /// Part du dossier déjà envoyée, de 0 à 1.
+    void Function(double sent)? onProgress,
   }) async {
     final form = FormData.fromMap({
       if (emergencyContactName != null) 'emergency_contact_name': emergencyContactName,
@@ -65,7 +68,11 @@ class DriverDocumentRepository {
       for (final e in files.entries)
         e.key.apiValue: MultipartFile.fromBytes(e.value.bytes, filename: e.value.filename),
     });
-    final body = await _client.postMultipart('/driver/onboarding', form);
+    final body = await _client.postMultipart(
+      '/driver/onboarding',
+      form,
+      onSendProgress: onProgress == null ? null : (sent, total) => onProgress(total > 0 ? sent / total : 0),
+    );
     return _parse(body);
   }
 

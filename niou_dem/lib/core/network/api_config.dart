@@ -28,14 +28,18 @@ class ApiConfig {
 
   /// Résout une URL d'image/média pour s'assurer qu'elle pointe toujours
   /// vers l'hôte actif du backend même si elle a été sauvegardée avec une
-  /// ancienne IP ou sous forme relative.
+  /// ancienne IP ou sous forme relative. Seuls les fichiers du backend
+  /// (`/storage/…`) sont redirigés : une photo hébergée ailleurs garde son
+  /// adresse.
   static String? resolveMediaUrl(String? url) {
     if (url == null || url.trim().isEmpty) return null;
     final trimmed = url.trim();
     if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-      final uri = Uri.parse(trimmed);
+      final uri = Uri.tryParse(trimmed);
+      if (uri == null) return null;
       final apiUri = Uri.parse(baseUrl);
-      if (uri.host != apiUri.host || uri.port != apiUri.port) {
+      final isBackendFile = uri.path.startsWith('/storage/');
+      if (isBackendFile && (uri.host != apiUri.host || uri.port != apiUri.port)) {
         return uri
             .replace(scheme: apiUri.scheme, host: apiUri.host, port: apiUri.port)
             .toString();

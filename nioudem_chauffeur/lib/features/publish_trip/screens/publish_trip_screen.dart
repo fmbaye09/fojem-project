@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/en_route_switch.dart';
+import '../../../core/widgets/fojem_map.dart';
 import '../../../core/widgets/location_picker_screen.dart';
 import '../../../core/widgets/option_sheet.dart';
 import '../../../core/widgets/trip_card.dart' show formatDayLabel, formatFcfa;
@@ -175,10 +176,12 @@ class _PublishTripScreenState extends State<PublishTripScreen> {
       _loadRoute();
       _loadSuggestions();
     }
+    FocusManager.instance.primaryFocus?.unfocus();
     if (_step < 2) setState(() => _step++);
   }
 
   void _goBack() {
+    FocusManager.instance.primaryFocus?.unfocus();
     if (_step > 0) {
       setState(() => _step--);
     } else {
@@ -367,6 +370,8 @@ class _PublishTripScreenState extends State<PublishTripScreen> {
               ),
             Expanded(
               child: SingleChildScrollView(
+                // Une vue neuve par étape : chaque étape s'ouvre en haut.
+                key: ValueKey(_step),
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                 child: switch (_step) {
                   0 => _StepOne(
@@ -877,11 +882,20 @@ class _StepTwo extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Heure alignée sur le nom de l'arrêt, avec un vrai
+                      // espace avant lui.
                       SizedBox(
-                        width: 48,
-                        child: Text(timeFormat.format(stops[i].scheduledAt),
-                            style: AppTextStyles.bodySemibold),
+                        width: MediaQuery.textScalerOf(context).scale(48) + 10,
+                        child: Align(
+                          alignment: Alignment.topLeft,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(timeFormat.format(stops[i].scheduledAt),
+                                maxLines: 1, softWrap: false, style: AppTextStyles.bodySemibold),
+                          ),
+                        ),
                       ),
                       Expanded(
                         child: Column(
@@ -1037,7 +1051,7 @@ class _SuggestionRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(suggestion.name,
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodySemibold),
+                    maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodySemibold),
                 Text(
                   '${suggestion.detail} · km ${suggestion.kmFromStart}',
                   maxLines: 2,
@@ -1048,8 +1062,14 @@ class _SuggestionRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
+          // Bouton compact : le nom de l'arrêt garde la place.
           TextButton.icon(
             onPressed: onAdd == null ? null : () => onAdd!(suggestion),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              visualDensity: VisualDensity.compact,
+            ),
             icon: const Icon(Icons.add_rounded, size: 18),
             label: const Text('Ajouter'),
           ),
@@ -1087,15 +1107,10 @@ class _RoutePreview extends StatelessWidget {
                   bounds: LatLngBounds.fromPoints(line.length >= 2 ? line : points),
                   padding: const EdgeInsets.all(28),
                 ),
-                interactionOptions: const InteractionOptions(
-                  flags: InteractiveFlag.pinchZoom | InteractiveFlag.drag,
-                ),
+                interactionOptions: kEmbeddedMapInteraction,
               ),
               children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'sn.fojem.chauffeur',
-                ),
+                const FojemTileLayer(),
                 PolylineLayer(polylines: [
                   Polyline(points: line, strokeWidth: 4, color: AppColors.primary),
                 ]),

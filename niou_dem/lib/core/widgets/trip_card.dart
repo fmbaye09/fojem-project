@@ -59,37 +59,62 @@ class TripCard extends StatelessWidget {
               _EnRouteBadge(stop: from, eta: match.boardingEta),
               const SizedBox(height: 12),
             ],
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: RouteTimeline(
-                    stops: [
-                      RouteTimelineStop(
-                        time: time.format(boardAt),
-                        place: from,
-                        hint: walking ? formatDistanceFromYou(match.boardingDistanceM) : formatDayLabel(boardAt),
-                        hintIcon: walking ? Icons.directions_walk_rounded : null,
-                      ),
-                      RouteTimelineStop(
-                        time: time.format(arriveAt),
-                        place: to,
-                        hint: walking ? formatDistanceFromYou(match.alightingDistanceM) : null,
-                        hintIcon: walking ? Icons.directions_walk_rounded : null,
+            // Prix à côté de l'itinéraire s'il reste de la place pour les
+            // noms des arrêts ; dessous sinon (petit écran, grande police).
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final scale = MediaQuery.textScalerOf(context).scale(1);
+                final priceBelow = constraints.maxWidth < 110 * scale + 76 + 100 + 12;
+                final route = RouteTimeline(
+                  stops: [
+                    RouteTimelineStop(
+                      time: time.format(boardAt),
+                      place: from,
+                      hint: walking ? formatDistanceFromYou(match.boardingDistanceM) : formatDayLabel(boardAt),
+                      hintIcon: walking ? Icons.directions_walk_rounded : null,
+                    ),
+                    RouteTimelineStop(
+                      time: time.format(arriveAt),
+                      place: to,
+                      hint: walking ? formatDistanceFromYou(match.alightingDistanceM) : null,
+                      hintIcon: walking ? Icons.directions_walk_rounded : null,
+                    ),
+                  ],
+                  duration: duration.inMinutes > 0 ? formatTripDuration(duration) : null,
+                );
+                if (priceBelow) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      route,
+                      const SizedBox(height: 6),
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        children: [
+                          Text(formatFcfa(seg.pricePerSeat), maxLines: 1, style: AppTextStyles.price),
+                          Text('par place', style: AppTextStyles.caption),
+                        ],
                       ),
                     ],
-                    duration: duration.inMinutes > 0 ? formatTripDuration(duration) : null,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(formatFcfa(seg.pricePerSeat), maxLines: 1, style: AppTextStyles.price),
-                    Text('par place', style: AppTextStyles.caption),
+                    Expanded(child: route),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(formatFcfa(seg.pricePerSeat), maxLines: 1, style: AppTextStyles.price),
+                        Text('par place', style: AppTextStyles.caption),
+                      ],
+                    ),
                   ],
-                ),
-              ],
+                );
+              },
             ),
             const SizedBox(height: 12),
             const Divider(),

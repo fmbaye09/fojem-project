@@ -11,6 +11,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/countdown.dart';
 import '../../../core/widgets/driver_avatar.dart';
+import '../../../core/widgets/fojem_map.dart';
 import '../../../core/widgets/fojem_button.dart';
 import '../../../models/booking.dart';
 import '../../../providers/app_provider.dart';
@@ -107,7 +108,7 @@ class _PassengerTileState extends State<PassengerTile> {
         children: [
           Row(
             children: [
-              DriverAvatar(name: booking.passengerName, size: 46),
+              DriverAvatar(name: booking.passengerName, photoUrl: booking.passengerPhotoUrl, size: 46),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -123,7 +124,7 @@ class _PassengerTileState extends State<PassengerTile> {
                           decoration: BoxDecoration(
                             color: isBoarded
                                 ? AppColors.primary.withOpacity(0.1)
-                                : const Color(0xFFFFF3E0),
+                                : AppColors.amberSurface,
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Row(
@@ -132,13 +133,13 @@ class _PassengerTileState extends State<PassengerTile> {
                               Icon(
                                 isBoarded ? Icons.check_circle_rounded : Icons.hourglass_top_rounded,
                                 size: 12,
-                                color: isBoarded ? AppColors.primary : const Color(0xFFE67E22),
+                                color: isBoarded ? AppColors.primary : AppColors.amber,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 isBoarded ? 'À bord' : 'En attente',
                                 style: AppTextStyles.caption.copyWith(
-                                  color: isBoarded ? AppColors.primary : const Color(0xFFE67E22),
+                                  color: isBoarded ? AppColors.primary : AppColors.amber,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 11,
                                 ),
@@ -308,12 +309,9 @@ void _showPassengerLocation(BuildContext context, Booking booking) {
             child: SizedBox(
               height: 240,
               child: FlutterMap(
-                options: MapOptions(initialCenter: point, initialZoom: 16),
+                options: MapOptions(initialCenter: point, initialZoom: 16, interactionOptions: kEmbeddedMapInteraction),
                 children: [
-                  TileLayer(
-                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'sn.fojem.chauffeur',
-                  ),
+                  const FojemTileLayer(),
                   MarkerLayer(markers: [
                     Marker(
                       point: point,

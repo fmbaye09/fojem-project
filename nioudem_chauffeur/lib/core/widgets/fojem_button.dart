@@ -271,30 +271,27 @@ class _PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Dégradé de marque + halo (`btn-brand` du template).
-    // Fond de la couleur de la marque, texte lisible dessus.
-    const contentColor = AppColors.onBrand;
-    final button = AnimatedOpacity(
-      opacity: isDisabled ? 0.4 : 1,
+    // Fond indigo, texte citron. Désactivé : gris neutre et texte atténué, comme GlowButton, plutôt
+    // qu'un indigo délavé où le citron devient illisible.
+    final contentColor = isDisabled ? AppColors.textMuted : AppColors.onBrand;
+    final button = AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      child: Container(
-        height: height,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-        decoration: BoxDecoration(
-          gradient: AppColors.ctaGradient,
-          borderRadius: BorderRadius.circular(AppSpacing.borderRadiusMd),
-          boxShadow: isDisabled ? null : AppColors.ctaShadow,
-        ),
-        child: Center(
-          child: _ButtonContent(
-            label: label,
-            isLoading: isLoading,
-            textStyle: textStyle,
-            contentColor: contentColor,
-            prefixIcon: prefixIcon,
-            suffixIcon: suffixIcon,
-            iconSize: iconSize,
-          ),
+      height: height,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      decoration: BoxDecoration(
+        color: isDisabled ? AppColors.muted : AppColors.brand,
+        borderRadius: BorderRadius.circular(AppSpacing.borderRadiusMd),
+        boxShadow: isDisabled ? null : AppColors.ctaShadow,
+      ),
+      child: Center(
+        child: _ButtonContent(
+          label: label,
+          isLoading: isLoading,
+          textStyle: textStyle,
+          contentColor: contentColor,
+          prefixIcon: prefixIcon,
+          suffixIcon: suffixIcon,
+          iconSize: iconSize,
         ),
       ),
     );

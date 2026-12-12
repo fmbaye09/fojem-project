@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/driver_avatar.dart';
 import '../../../core/widgets/fojem_button.dart';
 import '../../../models/booking.dart';
 
@@ -61,13 +62,27 @@ class _CompleteTripSheetState extends State<CompleteTripSheet> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(b.passengerName.isEmpty ? 'Passager' : b.passengerName, style: AppTextStyles.bodySemibold),
-                          if (b.boardingStop != null)
-                            Text(
-                              'Devait monter à ${b.boardingStop!.name}',
-                              style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
-                            ),
-                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              DriverAvatar(name: b.passengerName, photoUrl: b.passengerPhotoUrl, size: 40),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(b.passengerName.isEmpty ? 'Passager' : b.passengerName,
+                                        style: AppTextStyles.bodySemibold),
+                                    if (b.boardingStop != null)
+                                      Text(
+                                        'Devait monter à ${b.boardingStop!.name}',
+                                        style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
                           Wrap(
                             spacing: 8,
                             runSpacing: 6,

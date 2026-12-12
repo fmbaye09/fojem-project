@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
+import 'driver_avatar.dart' show ProfilePhoto, initialsOf;
 
 /// Kit d'interface Bokkoo : surfaces blanches à bord fin, champs gris pleins,
 /// un bouton principal dans la couleur de la marque, en-têtes clairs à grand
@@ -207,11 +208,17 @@ class GlowButton extends StatelessWidget {
             Icon(leadingIcon, size: 20, color: fg),
             const SizedBox(width: 8),
           ],
+          // Un libellé trop long rétrécit au lieu de se couper en plein mot
+          // (grandes polices, petits écrans).
           Flexible(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.buttonLarge.copyWith(color: fg),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                style: AppTextStyles.buttonLarge.copyWith(color: fg),
+              ),
             ),
           ),
           if (icon != null) ...[
@@ -271,10 +278,14 @@ class NeuButton extends StatelessWidget {
                   const SizedBox(width: 8),
                 ],
                 Flexible(
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.buttonLarge.copyWith(color: fg),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: AppTextStyles.buttonLarge.copyWith(color: fg),
+                    ),
                   ),
                 ),
               ],
@@ -377,45 +388,54 @@ class BrandHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final nested = onBack != null;
+    final titleText = Semantics(
+      header: true,
+      child: Text(
+        title,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: nested ? AppTextStyles.title2.copyWith(fontSize: 20) : AppTextStyles.display,
+      ),
+    );
+    final subtitleText = subtitle == null
+        ? null
+        : Text(
+            subtitle!,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+          );
     return Padding(
       padding: EdgeInsets.fromLTRB(20, top + 12, 20, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              if (nested) ...[
-                GlassIconButton(icon: Icons.arrow_back_rounded, onPressed: onBack!, tooltip: 'Retour'),
-                const SizedBox(width: 12),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: nested ? AppTextStyles.title2.copyWith(fontSize: 20) : AppTextStyles.display,
-                      ),
-                    ),
-                    if (subtitle != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ],
+          // Rangée du titre à la hauteur des boutons : le titre d'un onglet
+          // est à la même place sur tous les écrans, sous-titre ou pas.
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: kHeaderRowHeight),
+            child: Row(
+              children: [
+                if (nested) ...[
+                  GlassIconButton(icon: Icons.arrow_back_rounded, onPressed: onBack!, tooltip: 'Retour'),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(
+                  child: nested && subtitleText != null
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [titleText, const SizedBox(height: 2), subtitleText],
+                        )
+                      : titleText,
                 ),
-              ),
-              if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-            ],
+                if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+              ],
+            ),
           ),
+          if (!nested && subtitleText != null) ...[
+            const SizedBox(height: 2),
+            subtitleText,
+          ],
           if (bottom != null) ...[
             const SizedBox(height: 16),
             bottom!,
@@ -425,6 +445,9 @@ class BrandHeader extends StatelessWidget {
     );
   }
 }
+
+/// Hauteur de la rangée de titre des en-têtes (celle des boutons ronds).
+const double kHeaderRowHeight = 48;
 
 /// Page à en-tête [BrandHeader] suivi du contenu, le tout défilant.
 class BrandHeaderLayout extends StatelessWidget {
@@ -464,8 +487,24 @@ class BrandHeaderLayout extends StatelessWidget {
         SizedBox(height: bottomSpacing),
       ],
     );
-    if (onRefresh == null) return list;
-    return RefreshIndicator(color: AppColors.brand, onRefresh: onRefresh!, child: list);
+    final scroll = onRefresh == null
+        ? list
+        : RefreshIndicator(color: AppColors.brand, onRefresh: onRefresh!, child: list);
+    // L'en-tête défile avec la page : un bandeau couleur du fond masque le
+    // contenu qui passerait sous l'heure et la batterie.
+    final top = MediaQuery.paddingOf(context).top;
+    return Stack(
+      children: [
+        Positioned.fill(child: scroll),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: top,
+          child: const IgnorePointer(child: ColoredBox(color: AppColors.background)),
+        ),
+      ],
+    );
   }
 }
 
@@ -546,35 +585,24 @@ class BrandAvatar extends StatelessWidget {
 
   const BrandAvatar({super.key, required this.name, this.size = 44, this.imageUrl});
 
-  String get _initials {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return (parts.first[0] + parts.last[0]).toUpperCase();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final hasImage = imageUrl != null && imageUrl!.isNotEmpty;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: AppColors.primarySurface,
-        image: hasImage ? DecorationImage(image: NetworkImage(imageUrl!), fit: BoxFit.cover) : null,
+    return ProfilePhoto(
+      name: name,
+      photoUrl: imageUrl,
+      size: size,
+      background: AppColors.primarySurface,
+      placeholder: Center(
+        child: Text(
+          initialsOf(name),
+          textScaler: TextScaler.noScaling,
+          style: AppTextStyles.bodySemibold.copyWith(
+            color: AppColors.ink,
+            fontWeight: FontWeight.w800,
+            fontSize: size * 0.36,
+          ),
+        ),
       ),
-      alignment: Alignment.center,
-      child: hasImage
-          ? null
-          : Text(
-              _initials,
-              style: AppTextStyles.bodySemibold.copyWith(
-                color: AppColors.ink,
-                fontWeight: FontWeight.w800,
-                fontSize: size * 0.36,
-              ),
-            ),
     );
   }
 }
@@ -780,61 +808,86 @@ class BrandAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.bottomHeight = 0,
   });
 
+  /// Hauteur d'une ligne de sous-titre sous le titre d'un onglet.
+  static const double _subtitleLine = 24;
+
   @override
-  Size get preferredSize =>
-      Size.fromHeight(72 + (subtitle != null ? 20 : 0) + (bottom != null ? bottomHeight + 12 : 0));
+  Size get preferredSize => Size.fromHeight(
+        24 +
+            kHeaderRowHeight +
+            (subtitle == null ? 0 : (onBack != null ? 20 : 2 + _subtitleLine)) +
+            (bottom != null ? bottomHeight + 12 : 0),
+      );
 
   @override
   Widget build(BuildContext context) {
     final nested = onBack != null;
-    return Material(
-      color: AppColors.background,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  if (nested) ...[
-                    GlassIconButton(icon: Icons.arrow_back_rounded, onPressed: onBack!, tooltip: 'Retour'),
-                    const SizedBox(width: 12),
-                  ] else
-                    const SizedBox(width: 4),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: nested ? AppTextStyles.title2.copyWith(fontSize: 20) : AppTextStyles.title1.copyWith(fontSize: 26),
-                          ),
-                        ),
-                        if (subtitle != null)
-                          Text(
-                            subtitle!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
-                          ),
-                      ],
-                    ),
+    final titleText = Semantics(
+      header: true,
+      child: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: nested ? AppTextStyles.title2.copyWith(fontSize: 20) : AppTextStyles.display,
+      ),
+    );
+    final subtitleText = subtitle == null
+        ? null
+        : Text(
+            subtitle!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+          );
+    // Barre à hauteur fixe : le texte suit la taille choisie sur le
+    // téléphone, mais un peu seulement, pour ne jamais déborder.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.15,
+      child: Material(
+        color: AppColors.background,
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Même rangée de titre que [BrandHeader] : les titres des
+                // onglets ne sautent pas d'un écran à l'autre.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: kHeaderRowHeight),
+                  child: Row(
+                    children: [
+                      if (nested) ...[
+                        GlassIconButton(icon: Icons.arrow_back_rounded, onPressed: onBack!, tooltip: 'Retour'),
+                        const SizedBox(width: 12),
+                      ] else
+                        const SizedBox(width: 4),
+                      Expanded(
+                        child: nested && subtitleText != null
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [titleText, subtitleText],
+                              )
+                            : titleText,
+                      ),
+                      ...actions,
+                    ],
                   ),
-                  ...actions,
+                ),
+                if (!nested && subtitleText != null)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, top: 2),
+                    child: SizedBox(height: _subtitleLine, child: subtitleText),
+                  ),
+                if (bottom != null) ...[
+                  const SizedBox(height: 12),
+                  SizedBox(height: bottomHeight, child: bottom),
                 ],
-              ),
-              if (bottom != null) ...[
-                const SizedBox(height: 12),
-                SizedBox(height: bottomHeight, child: bottom),
               ],
-            ],
+            ),
           ),
         ),
       ),

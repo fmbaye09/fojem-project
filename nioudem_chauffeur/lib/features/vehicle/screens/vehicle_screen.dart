@@ -346,6 +346,7 @@ class _AddVehicleFormState extends State<_AddVehicleForm> {
                 selected: selected,
                 onSelected: (_) => setState(() => _type = t),
                 selectedColor: AppColors.primarySurface,
+                checkmarkColor: AppColors.primary,
                 labelStyle: AppTextStyles.body.copyWith(
                   color: selected ? AppColors.primary : AppColors.textPrimary,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w400,

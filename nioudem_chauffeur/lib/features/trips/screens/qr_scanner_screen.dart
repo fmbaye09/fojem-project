@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/network/api_config.dart';
+import '../../../core/widgets/driver_avatar.dart';
 import '../../../core/widgets/fojem_button.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../services/booking_repository.dart';
@@ -111,6 +113,9 @@ class _QrScannerScreenState extends State<QrScannerScreen>
       final passengerName = result['booking']?['passenger']?['full_name'] ??
           result['booking']?['passenger']?['name'] ??
           'Passager';
+      // Photo du passager : le chauffeur vérifie que c'est bien lui.
+      final passengerPhoto = ApiConfig.resolveMediaUrl(
+          result['booking']?['passenger']?['profile_photo_url'] as String?);
 
       final message = isAlreadyBoarded
           ? (result['message'] as String? ?? '$passengerName a déjà été scanné et est déjà à bord.')
@@ -123,6 +128,7 @@ class _QrScannerScreenState extends State<QrScannerScreen>
           alreadyBoarded: isAlreadyBoarded,
           message: message,
           passengerName: passengerName,
+          passengerPhotoUrl: passengerPhoto,
         );
         _isProcessing = false;
       });
@@ -456,12 +462,14 @@ class _ScanResult {
   final bool alreadyBoarded;
   final String message;
   final String? passengerName;
+  final String? passengerPhotoUrl;
 
   const _ScanResult({
     required this.success,
     this.alreadyBoarded = false,
     required this.message,
     this.passengerName,
+    this.passengerPhotoUrl,
   });
 }
 
@@ -512,19 +520,45 @@ class _ResultSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: badgeColor.withValues(alpha: 0.12),
+            if (result.passengerName != null)
+              // Le passager scanné, avec sa photo pour vérifier que c'est
+              // bien lui, et le statut en pastille.
+              SizedBox(
+                width: 84,
+                height: 84,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    DriverAvatar(name: result.passengerName!, photoUrl: result.passengerPhotoUrl, size: 84),
+                    Positioned(
+                      right: -4,
+                      bottom: -4,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: AppColors.surface, width: 3),
+                        ),
+                        child: Icon(icon, size: 30, color: badgeColor),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: badgeColor.withValues(alpha: 0.12),
+                ),
+                child: Icon(
+                  icon,
+                  size: 36,
+                  color: badgeColor,
+                ),
               ),
-              child: Icon(
-                icon,
-                size: 36,
-                color: badgeColor,
-              ),
-            ),
             const SizedBox(height: 16),
             Text(
               title,

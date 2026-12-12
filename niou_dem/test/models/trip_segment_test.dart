@@ -74,11 +74,11 @@ void main() {
 
     expect(trip.durationLabel, '1h40');
     expect(trip.segment(boardingStopId: 's1', alightingStopId: 's2').durationLabel(trip), '1h05');
-    expect(trip.segment(boardingStopId: 's0', alightingStopId: 's1').durationLabel(trip), '35min');
+    expect(trip.segment(boardingStopId: 's0', alightingStopId: 's1').durationLabel(trip), '35\u00A0min');
   });
 
   test('formatTripDuration', () {
-    expect(formatTripDuration(const Duration(minutes: 47)), '47min');
+    expect(formatTripDuration(const Duration(minutes: 47)), '47\u00A0min');
     expect(formatTripDuration(const Duration(hours: 2)), '2h');
     expect(formatTripDuration(const Duration(minutes: 62)), '1h02');
   });

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/driver_avatar.dart';
 import '../../../core/widgets/glow.dart';
 import '../../../core/widgets/trip_card.dart' show formatFcfa;
 import '../../../models/booking.dart';
@@ -263,7 +264,13 @@ class _Summary extends StatelessWidget {
             label: 'Rendez-vous',
             value: booking.boardingStop?.displayAddress ?? trip.departureAddress,
           ),
-          if (trip.driver != null) _Row(icon: Icons.person_outline_rounded, label: 'Chauffeur', value: trip.driver!.name),
+          if (trip.driver != null)
+            _Row(
+              icon: Icons.person_outline_rounded,
+              label: 'Chauffeur',
+              value: trip.driver!.name,
+              avatar: DriverAvatar(name: trip.driver!.name, photoUrl: trip.driver!.photoUrl, size: 28),
+            ),
           _Row(
             icon: Icons.event_seat_outlined,
             label: booking.seatNumbers.length > 1 ? 'Places' : 'Place',
@@ -281,8 +288,9 @@ class _Row extends StatelessWidget {
   final String label;
   final String value;
   final bool strong;
+  final Widget? avatar;
 
-  const _Row({required this.icon, required this.label, required this.value, this.strong = false});
+  const _Row({required this.icon, required this.label, required this.value, this.strong = false, this.avatar});
 
   @override
   Widget build(BuildContext context) {
@@ -297,10 +305,20 @@ class _Row extends StatelessWidget {
           const SizedBox(width: 12),
           // Les adresses longues passent à la ligne au lieu de déborder.
           Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: strong ? AppTextStyles.bodyLargeSemibold.copyWith(fontWeight: FontWeight.w800) : AppTextStyles.bodySemibold,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (avatar != null) ...[avatar!, const SizedBox(width: 8)],
+                Flexible(
+                  child: Text(
+                    value,
+                    textAlign: TextAlign.end,
+                    style: strong
+                        ? AppTextStyles.bodyLargeSemibold.copyWith(fontWeight: FontWeight.w800)
+                        : AppTextStyles.bodySemibold,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

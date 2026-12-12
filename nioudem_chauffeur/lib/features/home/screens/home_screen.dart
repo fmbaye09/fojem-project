@@ -11,6 +11,7 @@ import '../../../core/widgets/glow.dart';
 import '../../../core/widgets/notification_bell.dart';
 import '../../../core/widgets/trip_card.dart';
 import '../../../core/widgets/verification_dialog.dart';
+import '../../../core/widgets/welcome_bonus_invite.dart';
 import '../../../models/booking.dart';
 import '../../../models/trip.dart';
 import '../../../models/vehicle.dart';
@@ -171,28 +172,26 @@ class _HomeScreenState extends State<HomeScreen> with AutoRefresh<HomeScreen> {
           trailing: const NotificationBellButton(onBrand: true),
         ),
         children: [
-          if (user != null && !user.isApprovedDriver) ...[
+          if (user != null && user.isPendingReview) ...[
             _VerificationBanner(
-              title: user.isPendingReview
-                  ? 'Vérification en cours'
-                  : user.isRejectedDriver
-                      ? 'Dossier refusé'
-                      : 'Compte non vérifié',
-              body: user.isPendingReview
-                  ? 'Votre dossier est en cours d’examen. Vous serez notifié dès sa validation.'
-                  : user.isRejectedDriver
-                      ? 'Certaines pièces ont été refusées. Mettez-les à jour pour activer votre compte.'
-                      : 'Faites vérifier votre identité et ajoutez votre véhicule pour publier des trajets.',
-              actionLabel: user.isPendingReview
-                  ? 'Voir le statut'
-                  : user.isRejectedDriver
-                      ? 'Corriger mon dossier'
-                      : 'Faire vérifier mon compte',
-              onAction: () => context.push(user.isPendingReview ? '/verification-pending' : '/profile/identity'),
+              title: 'Vérification en cours',
+              body: 'Votre dossier est en cours d’examen. Dès sa validation, Bokkoo vous offre 5 000 FCFA de crédit.',
+              actionLabel: 'Voir le statut',
+              onAction: () => context.push('/verification-pending'),
+            ),
+            const SizedBox(height: 16),
+          ] else if (user != null && !user.isApprovedDriver) ...[
+            // Pas encore validé : le cadeau de bienvenue plutôt qu'une alerte
+            // de crédit, qui n'a pas de sens tant qu'il ne peut rien accepter.
+            WelcomeBonusInvite(
+              rejected: user.isRejectedDriver,
+              onAction: () => context.push('/profile/identity'),
             ),
             const SizedBox(height: 16),
           ],
-          if (_credit != null && (_credit!.isEmpty || _credit!.isLow || _credit!.bonus > 0)) ...[
+          if (user?.isApprovedDriver == true &&
+              _credit != null &&
+              (_credit!.isEmpty || _credit!.isLow || _credit!.bonus > 0)) ...[
             _CreditNotice(credit: _credit!),
             const SizedBox(height: 12),
           ],
@@ -323,7 +322,7 @@ class _PendingRequestsCard extends StatelessWidget {
   }
 }
 
-/// Bandeau « compte non vérifié / en cours / refusé ».
+/// Bandeau « vérification en cours ».
 class _VerificationBanner extends StatelessWidget {
   final String title;
   final String body;
@@ -573,7 +572,7 @@ class _StatsCard extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(12),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
               child: Column(
                 children: [
                   FittedBox(

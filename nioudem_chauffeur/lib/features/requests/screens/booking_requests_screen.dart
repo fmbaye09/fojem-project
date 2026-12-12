@@ -166,10 +166,14 @@ class _BookingRequestsScreenState extends State<BookingRequestsScreen> with Auto
                       : _pending.isEmpty
                       ? const _EmptyState()
                       : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                          itemCount: _pending.length,
+                          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                          // La dernière ligne est la note sur la notification
+                          // du passager : elle défile avec les demandes au
+                          // lieu de prendre de la place en bas de l'écran.
+                          itemCount: _pending.length + 1,
                           separatorBuilder: (_, __) => const SizedBox(height: 16),
                           itemBuilder: (context, index) {
+                            if (index == _pending.length) return const _NotifyNote();
                             final booking = _pending[index];
                             return _RequestCard(
                               booking: booking,
@@ -181,33 +185,35 @@ class _BookingRequestsScreenState extends State<BookingRequestsScreen> with Auto
                           },
                         ),
             ),
-            if (!_isLoading)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.background,
-                    border: Border.all(color: AppColors.border),
-                    borderRadius: BorderRadius.circular(AppSpacing.borderRadiusMd),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.notifications_active_outlined,
-                          size: 20, color: AppColors.textSecondary),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          'Le passager sera notifié dès que vous acceptez ou refusez sa demande.',
-                          style: AppTextStyles.caption.copyWith(fontSize: 13),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _NotifyNote extends StatelessWidget {
+  const _NotifyNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppSpacing.borderRadiusMd),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.notifications_active_outlined, size: 20, color: AppColors.textSecondary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Le passager sera notifié dès que vous acceptez ou refusez sa demande.',
+              style: AppTextStyles.caption.copyWith(fontSize: 13),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -233,15 +239,22 @@ class _TripSummaryBar extends StatelessWidget {
         children: [
           Text.rich(
             TextSpan(children: [
-              TextSpan(text: trip.departure),
-              const WidgetSpan(
+              TextSpan(text: '${trip.departure} '),
+              // La flèche reste collée à la ville d'arrivée si le texte passe
+              // à la ligne.
+              WidgetSpan(
                 alignment: PlaceholderAlignment.middle,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.primary),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(left: 2, right: 8),
+                      child: Icon(Icons.arrow_forward_rounded, size: 16, color: AppColors.primary),
+                    ),
+                    Flexible(child: Text(trip.arrival, style: AppTextStyles.bodyLargeSemibold)),
+                  ],
                 ),
               ),
-              TextSpan(text: trip.arrival),
             ]),
             style: AppTextStyles.bodyLargeSemibold,
           ),
@@ -352,7 +365,7 @@ class _RequestCardState extends State<_RequestCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              DriverAvatar(name: name, size: 52),
+              DriverAvatar(name: name, photoUrl: widget.booking.passengerPhotoUrl, size: 52),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -376,7 +389,8 @@ class _RequestCardState extends State<_RequestCard> {
                   ],
                 ),
               ),
-              const _PendingChip(),
+              // Pas d'étiquette « En attente » : toutes les demandes de cette
+              // liste le sont, et le nom garde toute la largeur.
             ],
           ),
           const SizedBox(height: 14),
@@ -530,30 +544,6 @@ class _RequestCardState extends State<_RequestCard> {
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PendingChip extends StatelessWidget {
-  const _PendingChip();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.primarySurface,
-        borderRadius: BorderRadius.circular(AppSpacing.borderRadiusSm),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.access_time_filled_rounded, size: 13, color: AppColors.primary),
-          const SizedBox(width: 4),
-          Text('En attente',
-              style: AppTextStyles.label.copyWith(color: AppColors.primary, fontSize: 11)),
         ],
       ),
     );

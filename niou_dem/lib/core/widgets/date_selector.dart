@@ -28,7 +28,8 @@ class DateSelector extends StatelessWidget {
       height: 72,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        // Aligné sur le bord des autres champs de la page.
+        padding: EdgeInsets.zero,
         itemCount: dates.length + 1,
         separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {

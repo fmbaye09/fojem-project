@@ -1,10 +1,21 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
-/// Photo ronde d'un utilisateur, ou ses initiales sur une teinte douce
-/// (déterminée par le nom, donc stable d'un écran à l'autre) tant qu'il n'a
-/// pas de photo.
+/// Cadrage des photos de profil dans un cercle : un peu au-dessus du
+/// centre, là où se trouve le visage sur un portrait ou un selfie, pour ne
+/// pas couper le haut de la tête.
+const Alignment kFaceAlignment = Alignment(0, -0.35);
+
+/// Photo de profil ronde, au même rendu sur tous les écrans des deux applis.
+///
+/// La photo est mise en cache (pas de rechargement en revenant sur un écran
+/// ou en faisant défiler une liste), décodée à la taille affichée (listes
+/// fluides même avec des photos d'appareil photo) et apparaît en fondu ;
+/// en attendant, ou sans photo, ou si elle ne se charge pas, on montre les
+/// initiales sur une teinte douce déterminée par le nom, donc stable d'un
+/// écran à l'autre.
 class DriverAvatar extends StatelessWidget {
   final String name;
   final String? photoUrl;
@@ -27,22 +38,15 @@ class DriverAvatar extends StatelessWidget {
     (Color(0xFFEFE6DA), Color(0xFF6B4E2E)),
   ];
 
-  String get _initials {
-    final parts =
-        name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts[0][0].toUpperCase();
-    return '${parts[0][0]}${parts.last[0]}'.toUpperCase();
-  }
-
-  (Color, Color) get _palette {
-    final code = name.codeUnits.fold<int>(0, (a, b) => a + b);
-    return _palettes[code % _palettes.length];
-  }
-
   @override
   Widget build(BuildContext context) {
-    final circle = _buildCircle();
+    final circle = ProfilePhoto(
+      name: name,
+      photoUrl: photoUrl,
+      size: size,
+      placeholder: _Initials(name: name, size: size),
+      background: _palette(name).$1,
+    );
     if (!isOnline) return circle;
 
     final dot = size * 0.26;
@@ -70,29 +74,88 @@ class DriverAvatar extends StatelessWidget {
     );
   }
 
-  Widget _buildCircle() {
-    final (bg, _) = _palette;
-    final hasPhoto = photoUrl != null && photoUrl!.isNotEmpty;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      clipBehavior: Clip.antiAlias,
-      child: hasPhoto
-          ? Image.network(
-              photoUrl!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => _buildInitials(),
-            )
-          : _buildInitials(),
+  static (Color, Color) _palette(String name) {
+    final code = name.codeUnits.fold<int>(0, (a, b) => a + b);
+    return _palettes[code % _palettes.length];
+  }
+}
+
+/// Cercle photo commun (avatars des listes, en-tête du profil) : photo en
+/// cache, cadrée sur le visage, `placeholder` tant qu'elle n'est pas là.
+class ProfilePhoto extends StatelessWidget {
+  final String name;
+  final String? photoUrl;
+  final double size;
+  final Widget placeholder;
+  final Color? background;
+  final Gradient? gradient;
+  final List<BoxShadow>? shadow;
+
+  const ProfilePhoto({
+    super.key,
+    required this.name,
+    required this.photoUrl,
+    required this.size,
+    required this.placeholder,
+    this.background,
+    this.gradient,
+    this.shadow,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final url = photoUrl?.trim();
+    final hasPhoto = url != null && url.isNotEmpty;
+    // Décodée au double de la taille affichée : nette quel que soit le
+    // format de la photo (portrait ou paysage), sans décoder une photo
+    // d'appareil en pleine résolution pour un cercle de 40 points.
+    final cacheWidth = (size * MediaQuery.devicePixelRatioOf(context) * 2).round();
+
+    return Semantics(
+      image: true,
+      label: hasPhoto ? 'Photo de $name' : null,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: background,
+          gradient: gradient,
+          shape: BoxShape.circle,
+          boxShadow: shadow,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: hasPhoto
+            ? CachedNetworkImage(
+                imageUrl: url,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                alignment: kFaceAlignment,
+                memCacheWidth: cacheWidth,
+                fadeInDuration: const Duration(milliseconds: 200),
+                fadeOutDuration: Duration.zero,
+                placeholder: (_, __) => placeholder,
+                errorWidget: (_, __, ___) => placeholder,
+              )
+            : placeholder,
+      ),
     );
   }
+}
 
-  Widget _buildInitials() {
-    final (_, fg) = _palette;
+class _Initials extends StatelessWidget {
+  final String name;
+  final double size;
+
+  const _Initials({required this.name, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final (_, fg) = DriverAvatar._palette(name);
     return Center(
       child: Text(
-        _initials,
+        initialsOf(name),
+        textScaler: TextScaler.noScaling,
         style: AppTextStyles.bodySemibold.copyWith(
           color: fg,
           fontSize: size * 0.36,
@@ -103,4 +166,12 @@ class DriverAvatar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// « Awa Ndiaye » → « AN », « Awa » → « A », vide → « ? ».
+String initialsOf(String name) {
+  final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+  if (parts.isEmpty) return '?';
+  if (parts.length == 1) return parts[0].characters.first.toUpperCase();
+  return '${parts.first.characters.first}${parts.last.characters.first}'.toUpperCase();
 }

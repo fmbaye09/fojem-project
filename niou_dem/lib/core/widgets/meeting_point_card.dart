@@ -41,7 +41,7 @@ class MeetingPointCard extends StatelessWidget {
             height: 130,
             child: IgnorePointer(
               child: FlutterMap(
-                options: MapOptions(initialCenter: point, initialZoom: 15),
+                options: MapOptions(initialCenter: point, initialZoom: 15, interactionOptions: kEmbeddedMapInteraction),
                 children: [
                   const FojemTileLayer(),
                   MarkerLayer(markers: [
@@ -65,7 +65,7 @@ class MeetingPointCard extends StatelessWidget {
                 Text(title, style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
                 const SizedBox(height: 4),
                 Text(
-                  time != null ? '${stop.name} · $time' : stop.name,
+                  time != null ? '${stop.name}\u00A0·\u00A0$time' : stop.name,
                   style: AppTextStyles.bodyLargeSemibold,
                 ),
                 if (stop.displayAddress != stop.name) ...[

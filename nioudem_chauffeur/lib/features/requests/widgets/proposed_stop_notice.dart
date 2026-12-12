@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart' as ll;
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/fojem_map.dart';
 import '../../../models/proposed_stop.dart';
 import '../../../models/trip_stop.dart';
 
@@ -111,13 +112,11 @@ class ProposedStopNotice extends StatelessWidget {
                             coordinates: [...route, point],
                             padding: const EdgeInsets.all(36),
                           ),
+                          interactionOptions: kEmbeddedMapInteraction,
                         )
-                      : MapOptions(initialCenter: point, initialZoom: 13),
+                      : MapOptions(initialCenter: point, initialZoom: 13, interactionOptions: kEmbeddedMapInteraction),
                   children: [
-                    TileLayer(
-                      urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'sn.fojem.chauffeur',
-                    ),
+                    const FojemTileLayer(),
                     if (route.length >= 2)
                       PolylineLayer(polylines: [
                         Polyline(points: route, strokeWidth: 3, color: AppColors.primary.withValues(alpha: 0.5)),

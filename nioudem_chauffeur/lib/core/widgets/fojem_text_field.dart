@@ -159,6 +159,9 @@ class _FojemTextFieldState extends State<FojemTextField> {
                     hintStyle: AppTextStyles.bodyLarge.copyWith(
                       color: AppColors.textMuted,
                     ),
+                    // Le cadre arrondi est dessiné par le Container : pas de
+                    // fond du thème, sinon un rectangle déborde des coins.
+                    filled: false,
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,

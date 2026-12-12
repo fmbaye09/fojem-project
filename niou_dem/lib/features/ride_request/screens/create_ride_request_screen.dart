@@ -12,6 +12,7 @@ import '../../../core/widgets/fojem_button.dart';
 import '../../../core/widgets/location_picker_screen.dart';
 import '../../../providers/app_provider.dart';
 import '../../../services/ride_request_repository.dart';
+import '../../../core/widgets/glow.dart';
 
 /// Demande de trajet publiée par un passager quand aucune offre existante ne
 /// lui convient (sélection hybride Ville + affinage Carte/GPS).
@@ -113,10 +114,7 @@ class _CreateRideRequestScreenState extends State<CreateRideRequestScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Publier une demande'),
-        leading: IconButton(onPressed: () => context.pop(), icon: const Icon(Icons.arrow_back)),
-      ),
+      appBar: BrandAppBar(title: 'Publier une demande', onBack: () => context.pop()),
       body: Column(
         children: [
           Expanded(

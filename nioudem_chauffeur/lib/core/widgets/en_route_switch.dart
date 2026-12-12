@@ -41,7 +41,7 @@ class EnRouteSwitch extends StatelessWidget {
               ],
             ),
           ),
-          Switch(value: value, onChanged: onChanged, activeThumbColor: AppColors.primary),
+          Switch(value: value, onChanged: onChanged),
         ],
       ),
     );

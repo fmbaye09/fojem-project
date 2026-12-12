@@ -157,7 +157,6 @@ class _TicketCardState extends State<TicketCard> {
 
                   // Récapitulatif rapide
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
                       _DetailItem(
                         label: 'Places',
@@ -282,13 +281,20 @@ class _DetailItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(label, style: AppTextStyles.caption.copyWith(fontSize: 11)),
-        const SizedBox(height: 2),
-        Text(value, style: AppTextStyles.bodySemibold.copyWith(fontSize: 13)),
-      ],
+    // Chaque case prend un tiers de la largeur ; un prix long rétrécit au
+    // lieu de pousser les autres hors du billet.
+    return Expanded(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.caption.copyWith(fontSize: 11)),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value, maxLines: 1, softWrap: false, style: AppTextStyles.bodySemibold.copyWith(fontSize: 13)),
+          ),
+        ],
+      ),
     );
   }
 }

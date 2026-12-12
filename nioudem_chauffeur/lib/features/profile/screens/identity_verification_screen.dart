@@ -1,5 +1,5 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../core/network/api_exception.dart';
@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/glow.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/animated_brand_logo.dart';
 import '../../../core/widgets/fojem_button.dart';
 import '../../../core/widgets/fojem_text_field.dart';
 import '../../../core/widgets/image_source_sheet.dart';
@@ -34,6 +35,13 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
   final _repository = DriverDocumentRepository();
 
   int _step = 0; // 0: Chauffeur (Identité), 1: Véhicule
+  /// Une liste neuve par étape (clé) qui part du haut : `keepScrollOffset`
+  /// à false pour ne jamais reprendre la position de l'autre étape.
+  final _scroll = ScrollController(keepScrollOffset: false);
+
+  /// Part du dossier envoyée (0 → 1) pendant l'envoi.
+  double _sent = 0;
+  bool _sendingIdentityOnly = false;
 
   static const _identityTypes = [
     DriverDocumentType.cniRecto,
@@ -116,7 +124,17 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
     _plateController.dispose();
     _emergencyNameController.dispose();
     _emergencyPhoneController.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  /// Change d'étape et repart du haut du formulaire : la liste a une clé par
+  /// étape, elle est donc recréée en haut. (Un simple `jumpTo(0)` ne suffit
+  /// pas : la liste garde les hauteurs de l'ancienne étape et corrige sa
+  /// position, la nouvelle s'ouvrait décalée.) Le clavier se ferme aussi.
+  void _goToStep(int step) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => _step = step);
   }
 
   Future<void> _load() async {
@@ -174,7 +192,11 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
   }
 
   Future<void> _submit({bool identityOnly = false}) async {
-    setState(() => _isSubmitting = true);
+    setState(() {
+      _isSubmitting = true;
+      _sent = 0;
+      _sendingIdentityOnly = identityOnly;
+    });
     final needsVehicle = !identityOnly && _needsVehicle;
     try {
       final relevantTypes = identityOnly ? _identityTypes : DriverDocumentType.values;
@@ -193,6 +215,9 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
         emergencyContactName: _emergencyNameController.text.trim(),
         emergencyContactPhone: _emergencyPhoneController.text.trim(),
         files: filesToSend,
+        onProgress: (sent) {
+          if (mounted) setState(() => _sent = sent);
+        },
       );
       if (!mounted) return;
       await context.read<AppProvider>().refreshUser();
@@ -220,6 +245,12 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
 
   @override
   Widget build(BuildContext context) {
+    // Pendant l'envoi, un écran d'attente remplace le formulaire, sans
+    // bouton : il disparaît de lui-même à la fin (accueil, ou retour au
+    // formulaire si l'envoi échoue).
+    if (_isSubmitting) {
+      return _SendingScreen(sent: _sent, identityOnly: _sendingIdentityOnly);
+    }
     final needsVehicle = _needsVehicle;
     final isStep0 = _step == 0;
 
@@ -227,7 +258,7 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
       backgroundColor: AppColors.background,
       appBar: BrandAppBar(title: isStep0 ? 'Vérification d’identité' : 'Informations du véhicule', onBack: () {
             if (_step == 1) {
-              setState(() => _step = 0);
+              _goToStep(0);
             } else if (context.canPop()) {
               context.pop();
             } else {
@@ -246,9 +277,9 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
                         currentStep: _step,
                         onStepTapped: (step) {
                           if (step == 0) {
-                            setState(() => _step = 0);
+                            _goToStep(0);
                           } else if (_identityValid) {
-                            setState(() => _step = 1);
+                            _goToStep(1);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
@@ -262,6 +293,8 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
                       ),
                       Expanded(
                         child: ListView(
+                          key: ValueKey(_step),
+                          controller: _scroll,
                           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
                           children: [
                             if (isStep0) ...[
@@ -390,7 +423,7 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
                               FojemButton.primary(
                                 label: 'Continuer vers le véhicule',
                                 suffixIcon: Icons.arrow_forward_rounded,
-                                onPressed: _identityValid ? () => setState(() => _step = 1) : null,
+                                onPressed: _identityValid ? () => _goToStep(1) : null,
                               ),
                               if (_hasAnyIdentityPicked) ...[
                                 const SizedBox(height: 10),
@@ -410,7 +443,7 @@ class _IdentityVerificationScreenState extends State<IdentityVerificationScreen>
                               const SizedBox(height: 10),
                               FojemButton.secondary(
                                 label: 'Retour à l’étape identité',
-                                onPressed: _isSubmitting ? null : () => setState(() => _step = 0),
+                                onPressed: _isSubmitting ? null : () => _goToStep(0),
                               ),
                             ],
                           ],
@@ -451,7 +484,7 @@ class _PhaseStepBar extends StatelessWidget {
           Expanded(
             child: _StepTab(
               stepNumber: 1,
-              title: 'Identité chauffeur',
+              title: 'Identité',
               isActive: currentStep == 0,
               isDone: step1Done,
               onTap: () => onStepTapped(0),
@@ -838,6 +871,79 @@ class _LoadError extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
           FojemButton.secondary(label: 'Réessayer', onPressed: onRetry),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Écran d'envoi du dossier ──────────────────────────────────────────────
+
+/// Écran de transition pendant l'envoi des documents : la voiture du logo
+/// tourne sur le rond-point, la barre suit l'envoi des photos. Pas de
+/// bouton, et le retour est bloqué tant que l'envoi n'est pas fini.
+class _SendingScreen extends StatelessWidget {
+  final double sent;
+  final bool identityOnly;
+
+  const _SendingScreen({required this.sent, required this.identityOnly});
+
+  @override
+  Widget build(BuildContext context) {
+    final uploaded = sent >= 0.999;
+    final percent = (sent * 100).clamp(0, 100).round();
+    return PopScope(
+      canPop: false,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+        child: Scaffold(
+          backgroundColor: AppColors.brand,
+          body: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const AnimatedBrandLogo(width: 176, loading: true, semanticLabel: 'Envoi en cours'),
+                    const SizedBox(height: 40),
+                    Text(
+                      identityOnly ? 'Envoi de votre identité…' : 'Envoi de votre dossier…',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.title1.copyWith(color: AppColors.papier),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      uploaded
+                          ? 'Photos reçues, enregistrement en cours.'
+                          : 'Vos photos partent vers Bokkoo. Gardez l’appli ouverte, cela peut prendre une minute.',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.body.copyWith(color: AppColors.papier.withValues(alpha: 0.85)),
+                    ),
+                    const SizedBox(height: 28),
+                    Semantics(
+                      label: 'Envoi',
+                      value: '$percent %',
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: sent <= 0 ? null : sent,
+                          minHeight: 6,
+                          backgroundColor: AppColors.papier.withValues(alpha: 0.18),
+                          color: AppColors.citron,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      sent <= 0 ? 'Préparation…' : '$percent %',
+                      style: AppTextStyles.bodySemibold.copyWith(color: AppColors.citron),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -10,6 +10,8 @@ import '../../../core/widgets/fojem_button.dart';
 import '../../../models/ride_request.dart';
 import '../../../providers/app_provider.dart';
 import '../../../services/ride_request_repository.dart';
+import '../../../core/widgets/glow.dart';
+import '../../../core/widgets/trip_card.dart' show formatFcfa;
 
 class MyRideRequestsScreen extends StatefulWidget {
   const MyRideRequestsScreen({super.key});
@@ -124,17 +126,12 @@ class _MyRideRequestsScreenState extends State<MyRideRequestsScreen> with AutoRe
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Mes demandes & Matchs'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/home'),
-        ),
+      appBar: BrandAppBar(
+        title: 'Mes demandes',
+        subtitle: 'Et les chauffeurs compatibles',
+        onBack: () => context.canPop() ? context.pop() : context.go('/home'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _loadRequests,
-          ),
+          GlassIconButton(icon: Icons.refresh_rounded, tooltip: 'Actualiser', onPressed: _loadRequests),
         ],
       ),
       body: SafeArea(
@@ -364,7 +361,7 @@ class _RideRequestCard extends StatelessWidget {
                             style: AppTextStyles.bodySemibold.copyWith(fontSize: 13),
                           ),
                           Text(
-                            '${m.trip.driver?.name ?? 'Chauffeur'} · ${m.trip.pricePerSeat.toInt()} FCFA · ${DateFormat('dd/MM HH:mm').format(m.trip.departureTime)}',
+                            '${m.trip.driver?.name ?? 'Chauffeur'} · ${formatFcfa(m.trip.pricePerSeat)} · ${DateFormat('dd/MM HH:mm').format(m.trip.departureTime)}',
                             style: AppTextStyles.caption.copyWith(fontSize: 11.5),
                           ),
                         ],

@@ -3,6 +3,13 @@ import 'package:flutter_map/flutter_map.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
+/// Gestes d'une carte posée dans une page qui défile : un doigt fait défiler
+/// la page, deux doigts déplacent ou zooment la carte, double tap pour zoomer.
+/// Sans ça, la carte « attrape » le doigt et la page ne défile plus.
+const kEmbeddedMapInteraction = InteractionOptions(
+  flags: InteractiveFlag.pinchZoom | InteractiveFlag.pinchMove | InteractiveFlag.doubleTapZoom,
+);
+
 /// Fond de carte OpenStreetMap légèrement désaturé : les repères de
 /// l'appli (départs, chauffeur, arrêts) ressortent sur une carte calme.
 class FojemTileLayer extends StatelessWidget {

@@ -217,7 +217,9 @@ class _SegmentButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.borderRadiusSm),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        height: 40,
+        // Hauteur minimale plutôt que fixe : suit la taille du texte.
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: isActive ? AppColors.primary.withOpacity(0.08) : Colors.transparent,
@@ -237,17 +239,23 @@ class _SegmentButton extends StatelessWidget {
             ),
             if (badge != null) ...[
               const SizedBox(width: 6),
+              // Pastille ronde (allongée au-delà de 9) qui garde ses
+              // proportions en grande police.
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: isActive ? AppColors.primary : AppColors.textMuted,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(11),
                 ),
                 child: Text(
                   '$badge',
+                  textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15),
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: 12,
+                    height: 1.1,
                     fontWeight: FontWeight.w700,
                   ),
                 ),

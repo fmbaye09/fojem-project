@@ -1,3 +1,4 @@
+import '../core/network/api_config.dart';
 import 'proposed_stop.dart';
 import 'trip.dart';
 import 'trip_stop.dart';
@@ -164,7 +165,7 @@ class Booking {
       confirmationCode: json['departure_code'] as String? ?? '',
       passengerName: name,
       passengerPhone: phone,
-      passengerPhotoUrl: photo,
+      passengerPhotoUrl: ApiConfig.resolveMediaUrl(photo),
       hasHeavyLuggage: hasHeavy,
       luggagePhotoUrls: photosList,
       startedAt: DateTime.tryParse(json['started_at'] as String? ?? ''),

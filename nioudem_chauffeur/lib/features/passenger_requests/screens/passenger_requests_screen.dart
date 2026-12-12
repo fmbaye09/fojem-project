@@ -211,7 +211,7 @@ class _RequestCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              DriverAvatar(name: request.passengerName, size: 44),
+              DriverAvatar(name: request.passengerName, photoUrl: request.passengerPhotoUrl, size: 44),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

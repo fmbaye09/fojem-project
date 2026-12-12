@@ -412,11 +412,11 @@ class TripSegment {
   }
 }
 
-/// « 47min », « 1h », « 1h02 ».
+/// « 47 min » (espace insécable), « 1h », « 1h02 ».
 String formatTripDuration(Duration duration) {
   final hours = duration.inHours;
   final minutes = duration.inMinutes.remainder(60);
-  if (hours == 0) return '${minutes}min';
+  if (hours == 0) return '$minutes\u00A0min';
   if (minutes == 0) return '${hours}h';
   return '${hours}h${minutes.toString().padLeft(2, '0')}';
 }

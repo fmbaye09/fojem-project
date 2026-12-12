@@ -46,28 +46,33 @@ class DriverBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: [
-              for (final entry in _items.entries)
-                Expanded(
-                  child: _NavBarItem(
-                    item: entry.value,
-                    isActive: entry.key == current,
-                    onTap: () {
-                      if (entry.key != current) context.go(entry.key.route);
-                    },
+    // Barre à hauteur fixe : libellés à peine agrandis par la taille de
+    // texte du téléphone (comme les barres d'onglets du système).
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.1,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          border: Border(top: BorderSide(color: AppColors.border)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 64,
+            child: Row(
+              children: [
+                for (final entry in _items.entries)
+                  Expanded(
+                    child: _NavBarItem(
+                      item: entry.value,
+                      isActive: entry.key == current,
+                      onTap: () {
+                        if (entry.key != current) context.go(entry.key.route);
+                      },
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -111,15 +116,21 @@ class _NavBarItem extends StatelessWidget {
               child: Icon(isActive ? item.activeIcon : item.icon, size: 22, color: color),
             ),
             const SizedBox(height: 4),
-            Text(
-              item.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.caption.copyWith(
-                color: color,
-                fontSize: 12,
-                fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                height: 1,
+            // Réduit plutôt que tronqué (« Réservations » sur un petit écran).
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  item.label,
+                  maxLines: 1,
+                  style: AppTextStyles.caption.copyWith(
+                    color: color,
+                    fontSize: 12,
+                    fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                    height: 1,
+                  ),
+                ),
               ),
             ),
           ],

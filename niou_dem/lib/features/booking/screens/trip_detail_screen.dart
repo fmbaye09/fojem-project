@@ -427,11 +427,16 @@ class _DriverCard extends StatelessWidget {
                 if (details.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.directions_car_outlined, size: 15, color: AppColors.textSecondary),
+                      const Padding(
+                        padding: EdgeInsets.only(top: 1),
+                        child: Icon(Icons.directions_car_outlined, size: 15, color: AppColors.textSecondary),
+                      ),
                       const SizedBox(width: 4),
+                      // Deux lignes : la plaque reste visible sur un petit écran.
                       Expanded(
-                        child: Text(details, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.caption),
+                        child: Text(details, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.caption),
                       ),
                     ],
                   ),
@@ -550,10 +555,22 @@ class _TimelineRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 44,
+            // Suit la taille du texte : « 08:00 » ne doit jamais être coupé.
+            width: MediaQuery.textScalerOf(context).scale(48),
             child: Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(time, style: AppTextStyles.bodySemibold.copyWith(color: textColor, fontWeight: FontWeight.w700)),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    time,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: AppTextStyles.bodySemibold.copyWith(color: textColor, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
             ),
           ),
           SizedBox(
@@ -581,24 +598,25 @@ class _TimelineRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  // Le nom en entier ; l'étiquette « Vous montez » passe
+                  // dessous quand la place manque.
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Flexible(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodyLargeSemibold.copyWith(color: textColor),
-                        ),
+                      Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodyLargeSemibold.copyWith(color: textColor),
                       ),
-                      if (role != null) ...[
-                        const SizedBox(width: 8),
+                      if (role != null)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(color: AppColors.brandSurface, borderRadius: BorderRadius.circular(999)),
                           child: Text(role!, style: AppTextStyles.caption.copyWith(color: AppColors.brandText, fontWeight: FontWeight.w800)),
                         ),
-                      ],
                     ],
                   ),
                   if (detail.isNotEmpty)

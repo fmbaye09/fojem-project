@@ -284,15 +284,31 @@ class _BookingCard extends StatelessWidget {
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.event_seat_outlined, size: 16, color: AppColors.textSecondary),
-              const SizedBox(width: 4),
-              Text(
-                '${booking.seatsBooked} place${booking.seatsBooked > 1 ? 's' : ''}',
-                style: AppTextStyles.caption,
+              // Places et prix passent sur deux lignes s'il le faut (petit
+              // écran, grande police) au lieu de déborder sur l'action.
+              Expanded(
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.event_seat_outlined, size: 16, color: AppColors.textSecondary),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${booking.seatsBooked} place${booking.seatsBooked > 1 ? 's' : ''}',
+                          style: AppTextStyles.caption,
+                        ),
+                      ],
+                    ),
+                    Text(formatFcfa(booking.totalPrice),
+                        style: AppTextStyles.bodySemibold.copyWith(fontWeight: FontWeight.w800)),
+                  ],
+                ),
               ),
-              const SizedBox(width: 12),
-              Text(formatFcfa(booking.totalPrice), style: AppTextStyles.bodySemibold.copyWith(fontWeight: FontWeight.w800)),
-              const Spacer(),
+              const SizedBox(width: 8),
               if (action != null) ...[
                 Text(action, style: AppTextStyles.bodySemibold.copyWith(color: AppColors.brandText, fontWeight: FontWeight.w700)),
                 const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.brandText),

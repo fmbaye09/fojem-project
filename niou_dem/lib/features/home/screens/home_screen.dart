@@ -97,19 +97,16 @@ class _HomeScreenState extends State<HomeScreen> with AutoRefresh<HomeScreen> {
     if (userId != null) {
       try {
         final bookings = await BookingRepository().fetchForPassenger(userId);
-        final activeList = bookings
-            .where((b) => b.status == BookingStatus.pending || b.status == BookingStatus.confirmed)
-            .toList();
+        final activeList =
+            bookings.where((b) => b.status == BookingStatus.pending || b.status == BookingStatus.confirmed).toList();
         if (activeList.isNotEmpty) activeBooking = activeList.first;
       } catch (_) {}
     }
 
     try {
-      final trips = await TripRepository()
-          .search(origin: origin, destination: destination)
-          .timeout(const Duration(seconds: 15));
-      final nearby = trips.where((t) => !t.isFull).toList()
-        ..sort((a, b) => a.departureTime.compareTo(b.departureTime));
+      final trips =
+          await TripRepository().search(origin: origin, destination: destination).timeout(const Duration(seconds: 15));
+      final nearby = trips.where((t) => !t.isFull).toList()..sort((a, b) => a.departureTime.compareTo(b.departureTime));
       if (!mounted || !_isLatest(origin, destination)) return;
       setState(() {
         _activeBooking = activeBooking;
@@ -170,7 +167,8 @@ class _HomeScreenState extends State<HomeScreen> with AutoRefresh<HomeScreen> {
     final today = DateTime(now.year, now.month, now.day);
     final picked = await showDatePicker(
       context: context,
-      initialDate: _search.date.isAfter(today.add(const Duration(days: 1))) ? _search.date : today.add(const Duration(days: 2)),
+      initialDate:
+          _search.date.isAfter(today.add(const Duration(days: 1))) ? _search.date : today.add(const Duration(days: 2)),
       firstDate: today,
       lastDate: today.add(const Duration(days: 90)),
       locale: const Locale('fr', 'FR'),
@@ -196,6 +194,25 @@ class _HomeScreenState extends State<HomeScreen> with AutoRefresh<HomeScreen> {
               onTripTap: (trip) => context.push(tripDetailLocation(trip)),
             ),
           ),
+          // Voile clair en haut de la carte : l'heure et la batterie restent
+          // lisibles même quand un repère passe dessous.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: MediaQuery.paddingOf(context).top + 28,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [AppColors.background.withValues(alpha: 0.92), AppColors.background.withValues(alpha: 0)],
+                  ),
+                ),
+              ),
+            ),
+          ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -211,92 +228,98 @@ class _HomeScreenState extends State<HomeScreen> with AutoRefresh<HomeScreen> {
               ),
             ),
           ),
-          DraggableScrollableSheet(
-            initialChildSize: 0.6,
-            minChildSize: 0.42,
-            maxChildSize: 1,
-            snap: true,
-            snapSizes: const [0.6],
-            builder: (context, controller) => DecoratedBox(
-              decoration: AppColors.modalDecoration,
-              child: ListView(
-                controller: controller,
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                children: [
-                  const _Handle(),
-                  if (_activeBooking != null) ...[
-                    _ActiveBookingCard(booking: _activeBooking!),
-                    const SizedBox(height: 16),
-                  ],
-                  Semantics(header: true, child: Text('Où allez-vous ?', style: AppTextStyles.display.copyWith(fontSize: 26))),
-                  const SizedBox(height: 14),
-                  _RouteFields(
-                    departure: search.departure,
-                    arrival: search.arrival,
-                    isLocating: search.isLocating,
-                    departureIsHere: search.isCurrentPosition(search.origin),
-                    onDeparture: _changeOrigin,
-                    onArrival: _chooseDestination,
-                    onSwap: search.origin != null || search.destination != null ? search.swap : null,
-                  ),
-                  const SizedBox(height: 12),
-                  _DateChips(date: search.date, onDate: search.setDate, onPickDate: _pickDate),
-                  if (search.hasSearch) ...[
-                    const SizedBox(height: 16),
-                    GlowButton(
-                      label: 'Voir les trajets',
-                      leadingIcon: Icons.search_rounded,
-                      onPressed: _openResults,
-                    ),
-                  ],
-                  const SizedBox(height: 20),
-                  _PopularDestinations(
-                    exclude: search.origin?.locality,
-                    onPick: (place) => _chooseDestination(place.location),
-                  ),
-                  const SizedBox(height: 24),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      search.destination == null ? 'Départs près de vous' : 'Trajets vers ${search.arrival}',
-                      style: AppTextStyles.title2,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_isLoading) ...[
-                    const TripCardSkeleton(),
-                    const SizedBox(height: 12),
-                    const TripCardSkeleton(),
-                  ] else if (_hasError)
-                    _Notice(
-                      icon: Icons.wifi_off_rounded,
-                      text: 'Impossible de charger les trajets.',
-                      action: 'Réessayer',
-                      onAction: _loadNearby,
-                    )
-                  else if (_nearby.isEmpty)
-                    _Notice(
-                      icon: Icons.event_busy_rounded,
-                      text: search.destination != null
-                          ? 'Aucun trajet prévu sur cet itinéraire pour le moment.'
-                          : search.origin != null
-                              ? 'Aucun départ prévu près de vous pour le moment.'
-                              : 'Aucun trajet prévu pour le moment.',
-                      action: 'Demander un trajet',
-                      onAction: () => context.push('/ride-request/create'),
-                    )
-                  else
-                    for (var i = 0; i < _nearby.length; i++) ...[
-                      RiseIn(
-                        delay: Duration(milliseconds: 40 * i),
-                        child: TripCard(
-                          trip: _nearby[i],
-                          onTap: () => context.push(tripDetailLocation(_nearby[i])),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
+          // Dépliée, la feuille s'arrête sous l'heure et la batterie.
+          SafeArea(
+            bottom: false,
+            child: DraggableScrollableSheet(
+              initialChildSize: 0.6,
+              minChildSize: 0.42,
+              maxChildSize: 1,
+              snap: true,
+              snapSizes: const [0.6],
+              builder: (context, controller) => DecoratedBox(
+                decoration: AppColors.modalDecoration,
+                child: ListView(
+                  controller: controller,
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  children: [
+                    const _Handle(),
+                    if (_activeBooking != null) ...[
+                      _ActiveBookingCard(booking: _activeBooking!),
+                      const SizedBox(height: 16),
                     ],
-                ],
+                    Semantics(
+                        header: true,
+                        child: Text('Où allez-vous ?', style: AppTextStyles.display.copyWith(fontSize: 26))),
+                    const SizedBox(height: 14),
+                    _RouteFields(
+                      departure: search.departure,
+                      arrival: search.arrival,
+                      isLocating: search.isLocating,
+                      departureIsHere: search.isCurrentPosition(search.origin),
+                      onDeparture: _changeOrigin,
+                      onArrival: _chooseDestination,
+                      onSwap: search.origin != null || search.destination != null ? search.swap : null,
+                    ),
+                    const SizedBox(height: 12),
+                    _DateChips(date: search.date, onDate: search.setDate, onPickDate: _pickDate),
+                    if (search.hasSearch) ...[
+                      const SizedBox(height: 16),
+                      GlowButton(
+                        label: 'Voir les trajets',
+                        leadingIcon: Icons.search_rounded,
+                        onPressed: _openResults,
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    _PopularDestinations(
+                      exclude: search.origin?.locality,
+                      onPick: (place) => _chooseDestination(place.location),
+                    ),
+                    const SizedBox(height: 24),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        search.destination == null ? 'Départs près de vous' : 'Trajets vers ${search.arrival}',
+                        style: AppTextStyles.title2,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_isLoading) ...[
+                      const TripCardSkeleton(),
+                      const SizedBox(height: 12),
+                      const TripCardSkeleton(),
+                    ] else if (_hasError)
+                      _Notice(
+                        icon: Icons.wifi_off_rounded,
+                        text: 'Impossible de charger les trajets.',
+                        action: 'Réessayer',
+                        onAction: _loadNearby,
+                      )
+                    else if (_nearby.isEmpty)
+                      _Notice(
+                        icon: Icons.event_busy_rounded,
+                        text: search.destination != null
+                            ? 'Aucun trajet prévu sur cet itinéraire pour le moment.'
+                            : search.origin != null
+                                ? 'Aucun départ prévu près de vous pour le moment.'
+                                : 'Aucun trajet prévu pour le moment.',
+                        action: 'Demander un trajet',
+                        onAction: () => context.push('/ride-request/create'),
+                      )
+                    else
+                      for (var i = 0; i < _nearby.length; i++) ...[
+                        RiseIn(
+                          delay: Duration(milliseconds: 40 * i),
+                          child: TripCard(
+                            trip: _nearby[i],
+                            onTap: () => context.push(tripDetailLocation(_nearby[i])),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -579,23 +602,21 @@ class _DateChips extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final day = DateTime(date.year, date.month, date.day);
     final offset = day.difference(today).inDays;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      clipBehavior: Clip.none,
-      child: Row(
-        children: [
-          _Chip(label: 'Aujourd’hui', selected: offset <= 0, onTap: () => onDate(now)),
-          const SizedBox(width: 8),
-          _Chip(label: 'Demain', selected: offset == 1, onTap: () => onDate(today.add(const Duration(days: 1)))),
-          const SizedBox(width: 8),
-          _Chip(
-            label: offset > 1 ? DateFormat('EEE d MMM', 'fr_FR').format(date) : 'Autre date',
-            icon: Icons.calendar_today_rounded,
-            selected: offset > 1,
-            onTap: onPickDate,
-          ),
-        ],
-      ),
+    // Passe à la ligne plutôt que de sortir de l'écran (petit téléphone,
+    // grande police).
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _Chip(label: 'Aujourd’hui', selected: offset <= 0, onTap: () => onDate(now)),
+        _Chip(label: 'Demain', selected: offset == 1, onTap: () => onDate(today.add(const Duration(days: 1)))),
+        _Chip(
+          label: offset > 1 ? DateFormat('EEE d MMM', 'fr_FR').format(date) : 'Autre date',
+          icon: Icons.calendar_today_rounded,
+          selected: offset > 1,
+          onTap: onPickDate,
+        ),
+      ],
     );
   }
 }
@@ -741,7 +762,8 @@ class _ActiveBookingCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(statusLabel, style: AppTextStyles.caption.copyWith(color: statusColor, fontWeight: FontWeight.w800)),
+                Text(statusLabel,
+                    style: AppTextStyles.caption.copyWith(color: statusColor, fontWeight: FontWeight.w800)),
                 Text(
                   '${booking.boardingStop?.name ?? trip?.departure ?? 'Départ'} → '
                   '${booking.alightingStop?.name ?? trip?.arrival ?? 'Arrivée'}',
