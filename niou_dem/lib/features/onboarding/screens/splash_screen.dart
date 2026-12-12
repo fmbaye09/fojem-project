@@ -23,15 +23,15 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  static const _minDuration = Duration(milliseconds: 2900);
+  /// Après l'intro, la voiture fait au moins ce temps de tour de
+  /// chargement : le temps de lire le slogan.
+  static const _minLoaderTime = Duration(milliseconds: 900);
   bool _animationDone = false;
   bool _navigated = false;
   Timer? _animationTimer;
 
-  @override
-  void initState() {
-    super.initState();
-    _animationTimer = Timer(_minDuration, () {
+  void _onIntroComplete() {
+    _animationTimer = Timer(_minLoaderTime, () {
       if (!mounted) return;
       setState(() => _animationDone = true);
       _maybeContinue();
@@ -79,6 +79,8 @@ class _SplashScreenState extends State<SplashScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       AnimatedBrandLogo(
+                        loading: !app.sessionUnavailable,
+                        onIntroComplete: _onIntroComplete,
                         caption: Text.rich(
                           const TextSpan(
                             text: 'Ensemble, c’est moins cher',
@@ -92,11 +94,10 @@ class _SplashScreenState extends State<SplashScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 48),
-                      if (app.sessionUnavailable)
-                        _OfflineRetry(message: app.sessionError, onRetry: app.retrySession)
-                      else
-                        const GlassLoadBar(),
+                      if (app.sessionUnavailable) ...[
+                        const SizedBox(height: 48),
+                        _OfflineRetry(message: app.sessionError, onRetry: app.retrySession),
+                      ],
                     ],
                   ),
                   Positioned(

@@ -465,7 +465,7 @@ class BrandHeaderLayout extends StatelessWidget {
       ],
     );
     if (onRefresh == null) return list;
-    return RefreshIndicator(color: AppColors.ink, onRefresh: onRefresh!, child: list);
+    return RefreshIndicator(color: AppColors.brand, onRefresh: onRefresh!, child: list);
   }
 }
 

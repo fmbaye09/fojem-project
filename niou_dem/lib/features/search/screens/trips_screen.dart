@@ -308,7 +308,7 @@ class _TripsScreenState extends State<SearchResultsScreen> {
             ),
             Expanded(
               child: RefreshIndicator(
-                color: AppColors.ink,
+                color: AppColors.brand,
                 onRefresh: _load,
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -486,7 +486,7 @@ class _DayChip extends StatelessWidget {
       label: '$label, ${count ?? 0} trajet${(count ?? 0) > 1 ? 's' : ''}',
       excludeSemantics: true,
       child: Material(
-        color: selected ? AppColors.ink : AppColors.surface,
+        color: selected ? AppColors.brand : AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -496,7 +496,7 @@ class _DayChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: selected ? AppColors.ink : AppColors.border),
+              border: Border.all(color: selected ? AppColors.brand : AppColors.border),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -547,8 +547,8 @@ class _FilterChip extends StatelessWidget {
       button: true,
       selected: isActive,
       child: Material(
-        color: isActive ? AppColors.ink : AppColors.surface,
-        shape: StadiumBorder(side: BorderSide(color: isActive ? AppColors.ink : AppColors.border)),
+        color: isActive ? AppColors.brand : AppColors.surface,
+        shape: StadiumBorder(side: BorderSide(color: isActive ? AppColors.brand : AppColors.border)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,

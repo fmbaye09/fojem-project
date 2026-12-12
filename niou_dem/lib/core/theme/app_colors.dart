@@ -37,12 +37,14 @@ class AppColors {
 
   // ── Rôles historiques ───────────────────────────────────────────────────
 
-  /// Couleur interactive des icônes, liens et contours actifs : l'encre,
-  /// comme le texte. La couleur de marque reste à [brand].
-  static const Color primary = ink;
-  static const Color primaryGlow = Color(0xFF34316B);
-  static const Color primaryLight = Color(0xFF6E6C94);
-  static const Color primarySurface = Color(0xFFECEBF5);
+  /// Couleur interactive des icônes, liens, contours actifs et éléments
+  /// choisis : l'indigo du logo. Le texte reste à l'encre.
+  static const Color primary = brand;
+
+  /// Indigo appuyé (bouton pressé, en-tête sombre).
+  static const Color primaryGlow = Color(0xFF1C1A5E);
+  static const Color primaryLight = Color(0xFF5E5BA8);
+  static const Color primarySurface = brandSurface;
   static const Color onPrimary = Colors.white;
 
   /// Accent de marque sur fond clair (étoiles, repères, pastilles) : l'indigo.

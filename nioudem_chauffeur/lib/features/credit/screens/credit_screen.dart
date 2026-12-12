@@ -283,7 +283,7 @@ class _BalanceCard extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
-        decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: AppColors.brand, borderRadius: BorderRadius.circular(20)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -689,7 +689,7 @@ class _CodeField extends StatelessWidget {
     final Color border = hasError
         ? AppColors.danger
         : current
-            ? AppColors.ink
+            ? AppColors.brand
             : (filled ? AppColors.borderStrong : AppColors.border);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 120),

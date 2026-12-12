@@ -160,7 +160,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(_radius),
-          borderSide: const BorderSide(color: AppColors.ink, width: 1.5),
+          borderSide: const BorderSide(color: AppColors.brand, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(_radius),
@@ -173,7 +173,7 @@ class AppTheme {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         hintStyle: GoogleFonts.outfit(fontSize: 16, color: AppColors.textMuted),
         labelStyle: GoogleFonts.outfit(fontSize: 14, color: AppColors.textSecondary),
-        floatingLabelStyle: GoogleFonts.outfit(fontSize: 14, color: AppColors.ink, fontWeight: FontWeight.w600),
+        floatingLabelStyle: GoogleFonts.outfit(fontSize: 14, color: AppColors.brand, fontWeight: FontWeight.w600),
         errorStyle: GoogleFonts.outfit(fontSize: 12, color: AppColors.danger),
         prefixIconColor: AppColors.textSecondary,
         suffixIconColor: AppColors.textSecondary,
@@ -195,7 +195,7 @@ class AppTheme {
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.surface,
-        selectedItemColor: AppColors.ink,
+        selectedItemColor: AppColors.brand,
         unselectedItemColor: AppColors.navInactive,
         elevation: 0,
         type: BottomNavigationBarType.fixed,
@@ -219,14 +219,14 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.ink,
         contentTextStyle: GoogleFonts.outfit(fontSize: 14, color: Colors.white),
-        actionTextColor: AppColors.brand,
+        actionTextColor: AppColors.citron,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         behavior: SnackBarBehavior.floating,
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surface,
-        selectedColor: AppColors.ink,
-        secondarySelectedColor: AppColors.ink,
+        selectedColor: AppColors.brand,
+        secondarySelectedColor: AppColors.brand,
         checkmarkColor: Colors.white,
         labelStyle: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
         secondaryLabelStyle: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
@@ -245,7 +245,7 @@ class AppTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? AppColors.ink : Colors.transparent,
+          (states) => states.contains(WidgetState.selected) ? AppColors.brand : Colors.transparent,
         ),
         checkColor: const WidgetStatePropertyAll(Colors.white),
         side: const BorderSide(color: AppColors.borderStrong, width: 1.5),
@@ -253,17 +253,17 @@ class AppTheme {
       ),
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? AppColors.ink : AppColors.borderStrong,
+          (states) => states.contains(WidgetState.selected) ? AppColors.brand : AppColors.borderStrong,
         ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.ink,
+        color: AppColors.brand,
         linearTrackColor: AppColors.muted,
       ),
       tabBarTheme: TabBarThemeData(
         labelColor: AppColors.textPrimary,
         unselectedLabelColor: AppColors.textSecondary,
-        indicatorColor: AppColors.ink,
+        indicatorColor: AppColors.brand,
         labelStyle: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w700),
         unselectedLabelStyle: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600),
         dividerColor: AppColors.border,
@@ -276,7 +276,7 @@ class AppTheme {
       datePickerTheme: DatePickerThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        headerBackgroundColor: AppColors.ink,
+        headerBackgroundColor: AppColors.brand,
         headerForegroundColor: Colors.white,
         dayForegroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
@@ -286,16 +286,16 @@ class AppTheme {
                   : AppColors.textPrimary,
         ),
         dayBackgroundColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? AppColors.ink : Colors.transparent,
+          (states) => states.contains(WidgetState.selected) ? AppColors.brand : Colors.transparent,
         ),
         todayForegroundColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected) ? Colors.white : AppColors.ink,
         ),
-        todayBorder: const BorderSide(color: AppColors.ink),
+        todayBorder: const BorderSide(color: AppColors.brand),
       ),
       timePickerTheme: const TimePickerThemeData(
         backgroundColor: AppColors.surface,
-        dialHandColor: AppColors.ink,
+        dialHandColor: AppColors.brand,
         hourMinuteColor: AppColors.muted,
       ),
     );

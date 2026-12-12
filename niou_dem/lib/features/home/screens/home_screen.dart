@@ -615,8 +615,8 @@ class _Chip extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? AppColors.ink : AppColors.surface,
-        shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.ink : AppColors.borderStrong)),
+        color: selected ? AppColors.brand : AppColors.surface,
+        shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.brand : AppColors.borderStrong)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,

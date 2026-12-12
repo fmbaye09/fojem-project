@@ -11,8 +11,8 @@ import '../../../core/widgets/glow.dart';
 import '../../../providers/app_provider.dart';
 
 /// Écran de démarrage animé : le trait écrit « bokkoo », la voiture se pose
-/// au centre du dernier « o », la pastille « Pro » apparaît, puis viennent le
-/// slogan et la barre de chargement. À la fin de l'animation (et une fois la
+/// au centre du dernier « o », la pastille « Pro » apparaît, puis vient le
+/// slogan et la voiture tourne sur le rond-point le temps du chargement. À la fin de l'animation (et une fois la
 /// session restaurée) : accueil si connecté, onboarding à la première
 /// ouverture, sinon écran de bienvenue.
 class SplashScreen extends StatefulWidget {
@@ -23,15 +23,15 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  static const _minDuration = Duration(milliseconds: 2900);
+  /// Après l'intro, la voiture fait au moins ce temps de tour de
+  /// chargement : le temps de lire le slogan.
+  static const _minLoaderTime = Duration(milliseconds: 900);
   bool _animationDone = false;
   bool _navigated = false;
   Timer? _animationTimer;
 
-  @override
-  void initState() {
-    super.initState();
-    _animationTimer = Timer(_minDuration, () {
+  void _onIntroComplete() {
+    _animationTimer = Timer(_minLoaderTime, () {
       if (!mounted) return;
       setState(() => _animationDone = true);
       _maybeContinue();
@@ -79,6 +79,8 @@ class _SplashScreenState extends State<SplashScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       AnimatedBrandLogo(
+                        loading: !app.sessionUnavailable,
+                        onIntroComplete: _onIntroComplete,
                         width: 208,
                         // Nom de l'app chauffeur : « Bokkoo Pro », Pro en pastille citron.
                         semanticLabel: 'Bokkoo Pro',
@@ -106,11 +108,10 @@ class _SplashScreenState extends State<SplashScreen> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 48),
-                      if (app.sessionUnavailable)
-                        _OfflineRetry(message: app.lastError, onRetry: app.retrySession)
-                      else
-                        const GlassLoadBar(),
+                      if (app.sessionUnavailable) ...[
+                        const SizedBox(height: 48),
+                        _OfflineRetry(message: app.lastError, onRetry: app.retrySession),
+                      ],
                     ],
                   ),
                   Positioned(

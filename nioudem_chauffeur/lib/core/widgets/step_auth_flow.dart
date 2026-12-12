@@ -491,7 +491,7 @@ class _StepAuthFlowState extends State<StepAuthFlow> {
       width: 48,
       height: 48,
       decoration: BoxDecoration(
-        color: selected ? AppColors.ink : AppColors.muted,
+        color: selected ? AppColors.brand : AppColors.muted,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Icon(icon, color: selected ? Colors.white : AppColors.textPrimary),
@@ -511,7 +511,7 @@ class _StepAuthFlowState extends State<StepAuthFlow> {
               Expanded(child: Text(label, style: AppTextStyles.bodyLargeSemibold)),
               Icon(
                 selected ? Icons.check_circle_rounded : Icons.circle_outlined,
-                color: selected ? AppColors.ink : AppColors.borderStrong,
+                color: selected ? AppColors.brand : AppColors.borderStrong,
               ),
             ],
           );
@@ -522,7 +522,7 @@ class _StepAuthFlowState extends State<StepAuthFlow> {
         color: AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: selected ? AppColors.ink : AppColors.border, width: selected ? 2 : 1),
+          side: BorderSide(color: selected ? AppColors.brand : AppColors.border, width: selected ? 2 : 1),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
