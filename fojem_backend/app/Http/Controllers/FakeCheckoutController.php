@@ -42,13 +42,13 @@ class FakeCheckoutController extends Controller
         $sig = FakePaymentProvider::sign($recharge->id);
         $action = e(url("/paiement-test/{$recharge->id}"));
         $body = $paid === null
-            ? "<p>Recharge de <b>{$amount} FCFA</b> du crédit FOJËM.</p>
+            ? "<p>Recharge de <b>{$amount} FCFA</b> du crédit Bokkoo.</p>
                <form method=\"post\" action=\"{$action}\"><input type=\"hidden\" name=\"sig\" value=\"{$sig}\">
                <button name=\"status\" value=\"paid\">Payer avec Wave (simulé)</button>
                <button name=\"status\" value=\"failed\" class=\"secondary\">Annuler</button></form>"
             : ($paid
-                ? "<p>Paiement de <b>{$amount} FCFA</b> réussi.</p><p>Retournez dans FOJËM Pro.</p>"
-                : '<p>Paiement annulé.</p><p>Retournez dans FOJËM Pro.</p>');
+                ? "<p>Paiement de <b>{$amount} FCFA</b> réussi.</p><p>Retournez dans Bokkoo Pro.</p>"
+                : '<p>Paiement annulé.</p><p>Retournez dans Bokkoo Pro.</p>');
 
         return <<<HTML
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

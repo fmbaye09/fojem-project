@@ -49,7 +49,7 @@ class Booking extends Model
     {
         return [
             'price_charged' => 'decimal:2',
-            // Commission FOJËM prise sur le crédit du chauffeur (voir WalletService).
+            // Commission Bokkoo prise sur le crédit du chauffeur (voir WalletService).
             'commission_amount' => 'decimal:2',
             'commission_from_bonus' => 'decimal:2',
             'seat_numbers' => 'array',

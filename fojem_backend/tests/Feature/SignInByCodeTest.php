@@ -245,7 +245,7 @@ class SignInByCodeTest extends TestCase
 
         $this->verify('781112233', $this->lastCode())
             ->assertStatus(422)
-            ->assertJsonPath('errors.code.0', 'Ce compte est désactivé. Contactez le support FOJËM.');
+            ->assertJsonPath('errors.code.0', 'Ce compte est désactivé. Contactez le support Bokkoo : support@bokkoo.com.');
     }
 
     public function test_the_number_of_a_deleted_account_cannot_open_a_new_one(): void
@@ -256,6 +256,6 @@ class SignInByCodeTest extends TestCase
 
         $this->verify('781112233', $this->lastCode())
             ->assertStatus(422)
-            ->assertJsonPath('errors.code.0', 'Ce numéro est lié à un compte supprimé. Contactez le support FOJËM.');
+            ->assertJsonPath('errors.code.0', 'Ce numéro est lié à un compte supprimé. Contactez le support Bokkoo : support@bokkoo.com.');
     }
 }

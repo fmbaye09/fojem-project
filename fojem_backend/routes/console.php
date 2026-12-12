@@ -15,7 +15,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Artisan::command('fojem:sync-lifecycle', function () {
-    $this->info('Synchronisation automatique du cycle de vie FOJEM en cours...');
+    $this->info('Synchronisation automatique du cycle de vie Bokkoo en cours...');
     $result = TripLifecycleService::sync();
     $this->info("Terminé : {$result['expired_bookings']} réservations expirées, {$result['cancelled_stale_trips']} trajets obsolètes annulés, {$result['expired_ride_requests']} demandes expirées.");
 })->purpose('Synchronise automatiquement les statuts de trajets, réservations et demandes');
@@ -43,7 +43,7 @@ Schedule::command('fojem:import-meeting-places')->monthlyOn(1, '03:30')->without
 
 Artisan::command('fojem:load-points', function (FojemPointLoader $loader) {
     $result = $loader->load();
-    $this->info("Points FOJËM conseillés : {$result['loaded']} chargés, {$result['removed']} retirés.");
+    $this->info("Points Bokkoo conseillés : {$result['loaded']} chargés, {$result['removed']} retirés.");
 })->purpose('Charge les points de départ conseillés depuis database/data/points_fojem.json');
 
 // Codes de connexion de plus d'un jour.

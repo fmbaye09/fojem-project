@@ -15,7 +15,7 @@ import 'map_service.dart';
 class OsmMapService implements MapService {
   static const _nominatimBase = 'https://nominatim.openstreetmap.org';
   static const _osrmBase = 'https://router.project-osrm.org';
-  static const _userAgent = 'Fojem/1.0 (contact@fojem.sn)';
+  static const _userAgent = 'Bokkoo/1.0 (support@bokkoo.com)';
   static const _senegalViewbox = '-17.6,16.7,-11.3,12.2';
 
   @override

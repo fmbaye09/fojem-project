@@ -10,7 +10,7 @@ class ExternalLinks {
 
   // TODO: remplacer par le vrai numéro support Bokkoo
   static const String supportPhone = '+221 33 000 00 00';
-  static const String supportEmail = 'support@fojem.sn';
+  static const String supportEmail = 'support@bokkoo.com';
 
   /// Identifiant technique Android existant — ne pas modifier.
   static const String androidPackageId = 'com.example.niou_dem_chauffeur';

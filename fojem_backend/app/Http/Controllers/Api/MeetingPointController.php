@@ -50,7 +50,7 @@ class MeetingPointController extends Controller
     }
 
     /**
-     * Points FOJËM conseillés les plus proches d'une position, pour les
+     * Points Bokkoo conseillés les plus proches d'une position, pour les
      * proposer en tête du choix d'un départ. Aucun n'est obligatoire.
      */
     public function nearby(Request $request)

@@ -27,7 +27,7 @@ class RechargeController extends Controller
         $provider = $this->recharges->provider();
         if ($provider === null) {
             return response()->json([
-                'message' => 'La recharge dans l’appli arrive bientôt. En attendant, envoyez votre recharge par Wave à FOJËM : votre crédit sera ajouté par notre équipe.',
+                'message' => 'La recharge dans l’appli arrive bientôt. En attendant, envoyez votre recharge par Wave à Bokkoo : votre crédit sera ajouté par notre équipe.',
                 'code' => 'recharge_unavailable',
             ], 503);
         }

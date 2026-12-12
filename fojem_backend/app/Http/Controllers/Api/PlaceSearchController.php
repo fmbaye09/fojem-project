@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 /**
- * Recherche de lieux connus de FOJËM (gares routières, péages, ronds-points,
+ * Recherche de lieux connus de Bokkoo (gares routières, péages, ronds-points,
  * stations) par leur nom, sans tenir compte des accents, de la casse ni des
  * tirets : « gare routiere thies » trouve « Gare routière de Thiès ». Les
  * deux applis l'interrogent avant OpenStreetMap, dont les résultats sont
@@ -22,7 +22,7 @@ class PlaceSearchController extends Controller
     private const FROM = "àâäáãåçéèêëíìîïñóòôöõúùûüýÿ-'’";
     private const TO = 'aaaaaaceeeeiiiinooooouuuuyy   ';
 
-    /** Ordre d'affichage à pertinence égale : points FOJËM conseillés, puis les vrais lieux de départ. */
+    /** Ordre d'affichage à pertinence égale : points Bokkoo conseillés, puis les vrais lieux de départ. */
     private const KIND_RANK = "CASE kind WHEN 'point_fojem' THEN 0 WHEN 'gare_routiere' THEN 1 WHEN 'peage' THEN 2 WHEN 'rond_point' THEN 3 ELSE 4 END";
 
     public function search(Request $request)

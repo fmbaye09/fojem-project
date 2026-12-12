@@ -6,7 +6,7 @@ return [
     | Crédit prépayé des chauffeurs
     |--------------------------------------------------------------------------
     |
-    | Les passagers paient le chauffeur en espèces ; FOJËM prélève sa
+    | Les passagers paient le chauffeur en espèces ; Bokkoo prélève sa
     | commission sur un crédit que le chauffeur recharge (voir WalletService
     | et CommissionCalculator). Le taux, le plancher et le plafond sont des
     | réglages du dashboard (platform_settings), par zone.

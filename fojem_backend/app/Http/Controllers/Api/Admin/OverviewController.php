@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  * Dashboard landing numbers. Every figure below is a direct aggregate query
  * against the live tables (count/sum/group by) - none of it is estimated,
  * cached, sampled or precomputed. That keeps this endpoint simple and
- * always-correct at the data volumes FOJEM runs at; if it ever needs to
+ * always-correct at the data volumes Bokkoo runs at; if it ever needs to
  * scale past that, the honest fix is a materialized view/read replica
  * behind the same response shape, not silently swapping in an estimate.
  */

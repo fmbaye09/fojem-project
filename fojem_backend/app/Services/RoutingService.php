@@ -48,7 +48,7 @@ class RoutingService
 
         try {
             $response = Http::timeout((float) config('services.osrm.timeout', 4))
-                ->withUserAgent('FOJEM/1.0 (contact@fojem.sn)')
+                ->withUserAgent('Bokkoo/1.0 (support@bokkoo.com)')
                 ->get("{$base}/route/v1/driving/{$coordinates}", $withGeometry
                     ? ['overview' => $fullGeometry ? 'full' : 'simplified', 'geometries' => 'geojson']
                     : ['overview' => 'false']);

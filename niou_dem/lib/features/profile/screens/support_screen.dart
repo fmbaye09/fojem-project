@@ -8,7 +8,7 @@ import '../../../core/widgets/fojem_button.dart';
 
 // TODO: remplacer par le vrai numéro support Bokkoo
 const _supportPhone = '+221 33 000 00 00';
-const _supportEmail = 'support@fojem.sn';
+const _supportEmail = 'support@bokkoo.com';
 
 Future<void> _callSupport(BuildContext context) async {
   final uri = Uri(scheme: 'tel', path: _supportPhone.replaceAll(' ', ''));

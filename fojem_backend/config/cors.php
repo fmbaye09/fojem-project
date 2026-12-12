@@ -9,7 +9,7 @@ return [
     |
     | Publié depuis le défaut Laravel (auparavant seulement dans vendor/,
     | donc implicitement allowed_origins => ['*']) pour autoriser
-    | explicitement l'origine du dashboard admin FOJEM (React/Vite) en
+    | explicitement l'origine du dashboard admin Bokkoo (React/Vite) en
     | développement, plutôt que de laisser un wildcard ouvert sur /api/*.
     | L'auth admin passe par un Bearer token (pas de cookie Sanctum SPA),
     | donc supports_credentials reste false.

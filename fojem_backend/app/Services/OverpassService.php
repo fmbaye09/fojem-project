@@ -62,7 +62,7 @@ class OverpassService
         try {
             $response = Http::asForm()
                 ->timeout((float) config('services.overpass.timeout', 200))
-                ->withUserAgent('FOJEM/1.0 (contact@fojem.sn)')
+                ->withUserAgent('Bokkoo/1.0 (support@bokkoo.com)')
                 ->post($url, ['data' => $query]);
         } catch (\Throwable $e) {
             Log::info("Overpass unavailable: {$e->getMessage()}");

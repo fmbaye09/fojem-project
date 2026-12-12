@@ -88,7 +88,7 @@ class AuthController extends Controller
             if (User::onlyTrashed()->whereIn('phone_number', SenegalPhone::variants($phone))->exists()) {
                 $otp->close($verified);
                 throw ValidationException::withMessages([
-                    'code' => ['Ce numéro est lié à un compte supprimé. Contactez le support FOJËM.'],
+                    'code' => ['Ce numéro est lié à un compte supprimé. Contactez le support Bokkoo : support@bokkoo.com.'],
                 ]);
             }
 
@@ -256,7 +256,7 @@ class AuthController extends Controller
     {
         if ($user->account_status !== 'active') {
             throw ValidationException::withMessages([
-                'code' => ['Ce compte est désactivé. Contactez le support FOJËM.'],
+                'code' => ['Ce compte est désactivé. Contactez le support Bokkoo : support@bokkoo.com.'],
             ]);
         }
 

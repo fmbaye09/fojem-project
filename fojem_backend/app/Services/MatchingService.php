@@ -8,7 +8,7 @@ use App\Models\Trip;
 use Illuminate\Support\Facades\DB;
 
 /**
- * FOJEM Match: scores how well a ride_request fits a driver's trip.
+ * Bokkoo Match: scores how well a ride_request fits a driver's trip.
  *
  * compatibility_score (0-100) is a weighted blend of four signals:
  *

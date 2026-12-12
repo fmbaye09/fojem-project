@@ -12,6 +12,6 @@ class LogOtpSender implements OtpSender
 {
     public function send(string $phoneNumber, string $code, string $channel): void
     {
-        Log::info("Code de connexion FOJËM pour {$phoneNumber} ({$channel}) : {$code}");
+        Log::info("Code de connexion Bokkoo pour {$phoneNumber} ({$channel}) : {$code}");
     }
 }

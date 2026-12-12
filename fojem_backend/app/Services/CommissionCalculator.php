@@ -8,7 +8,7 @@ use App\Models\Trip;
 use Illuminate\Support\Collection;
 
 /**
- * Commission FOJËM sur chaque place : un pourcentage du prix de la place,
+ * Commission Bokkoo sur chaque place : un pourcentage du prix de la place,
  * arrondi (25 FCFA), ramené entre un plancher et un plafond. Le réglage est
  * celui de la plus petite zone qui contient le départ du trajet, sinon le
  * réglage par défaut. Un taux de 0 % désactive la commission.

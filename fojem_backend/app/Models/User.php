@@ -191,7 +191,7 @@ class User extends Authenticatable
      * Named to avoid colliding with Notifiable::notifications(), which
      * targets Laravel's own `notifications` table (unused here - our
      * app-level notifications live in the `notifications` model/table
-     * defined by the FOJEM schema).
+     * defined by the Bokkoo schema).
      */
     public function appNotifications(): HasMany
     {

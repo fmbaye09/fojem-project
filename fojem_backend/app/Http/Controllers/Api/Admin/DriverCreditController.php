@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 
 /**
  * Crédit d'un chauffeur vu du dashboard, et recharge manuelle : le
- * chauffeur paie FOJËM par Wave hors de l'appli, un admin crédite son compte.
+ * chauffeur paie Bokkoo par Wave hors de l'appli, un admin crédite son compte.
  */
 class DriverCreditController extends Controller
 {
@@ -58,7 +58,7 @@ class DriverCreditController extends Controller
         $notifications->system(
             $user,
             '💳 Crédit rechargé',
-            '+'.number_format((float) $data['amount'], 0, ',', "\u{00A0}").' FCFA ajoutés à votre crédit FOJËM.',
+            '+'.number_format((float) $data['amount'], 0, ',', "\u{00A0}").' FCFA ajoutés à votre crédit Bokkoo.',
             ['screen' => 'credit'],
         );
 

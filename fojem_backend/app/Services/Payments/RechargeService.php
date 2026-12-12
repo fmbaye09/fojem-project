@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Recharge du crédit chauffeur payée en ligne : création, puis règlement à
- * la notification de l'intermédiaire. FOJËM paie les frais : le chauffeur
+ * la notification de l'intermédiaire. Bokkoo paie les frais : le chauffeur
  * reçoit le montant entier.
  */
 class RechargeService
@@ -84,7 +84,7 @@ class RechargeService
             $this->notifications->system(
                 $recharge->user,
                 '💳 Crédit rechargé',
-                '+'.number_format((float) $recharge->amount, 0, ',', "\u{00A0}").' FCFA ajoutés à votre crédit FOJËM.',
+                '+'.number_format((float) $recharge->amount, 0, ',', "\u{00A0}").' FCFA ajoutés à votre crédit Bokkoo.',
                 ['screen' => 'credit'],
             );
         }

@@ -9,7 +9,7 @@ use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 
 /**
- * Commission FOJËM : un réglage par défaut et des zones qui le remplacent
+ * Commission Bokkoo : un réglage par défaut et des zones qui le remplacent
  * pour les trajets qui partent dans leur cercle (voir CommissionCalculator).
  */
 class PlatformSettingController extends Controller

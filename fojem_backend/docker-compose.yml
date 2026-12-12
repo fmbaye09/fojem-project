@@ -29,7 +29,7 @@ services:
     ports:
       - "0.0.0.0:8000:8000"
     environment:
-      APP_NAME: FOJEM
+      APP_NAME: Bokkoo
       APP_ENV: local
       APP_DEBUG: "true"
       APP_URL: http://192.168.137.1:8000
@@ -54,7 +54,7 @@ services:
       - backend
     entrypoint: ["php", "artisan", "schedule:work"]
     environment:
-      APP_NAME: FOJEM
+      APP_NAME: Bokkoo
       APP_ENV: local
       APP_DEBUG: "true"
       APP_URL: http://192.168.137.1:8000
