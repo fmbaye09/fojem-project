@@ -15,7 +15,7 @@ export class ApiError extends Error {
 }
 
 /**
- * Client HTTP minimal pour l'API FOJEM.
+ * Client HTTP minimal pour l'API Bokkoo.
  * - Le backend ne renvoie PAS d'enveloppe {success,data} : les endpoints
  *   admin répondent directement le JSON de la ressource (vérifié contre le
  *   backend réel en local). On reflète donc ça ici plutôt que de deviner un
@@ -53,7 +53,7 @@ export async function apiFetch<T>(
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
   } catch {
-    throw new ApiError("Impossible de joindre le serveur FOJEM. Vérifiez votre connexion.", 0);
+    throw new ApiError("Impossible de joindre le serveur Bokkoo. Vérifiez votre connexion.", 0);
   }
 
   if (response.status === 401) {
@@ -99,7 +99,7 @@ export async function apiFetchBlob(url: string, options: { signal?: AbortSignal 
     response = await fetch(fullUrl, { headers, signal: options.signal });
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
-    throw new ApiError("Impossible de joindre le serveur FOJEM. Vérifiez votre connexion.", 0);
+    throw new ApiError("Impossible de joindre le serveur Bokkoo. Vérifiez votre connexion.", 0);
   }
 
   if (response.status === 401) {

@@ -4,51 +4,64 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Design tokens FOJEM — repris de niou_dem/lib/core/theme/app_colors.dart
-        // (échantillonnage pixel des maquettes officielles). Ne jamais coder
-        // une couleur en dur dans un composant : toujours passer par ces
-        // tokens Tailwind.
+        // Identité Bokkoo « Le Trait » — mêmes valeurs que
+        // niou_dem/lib/core/theme/app_colors.dart. Ne jamais coder une
+        // couleur en dur dans un composant : toujours passer par ces tokens
+        // (ou par lib/theme.ts pour les cartes et les graphiques).
         primary: {
-          DEFAULT: "#EA671A",
-          light: "#F08C4C",
-          surface: "#FFF2DB",
+          // Indigo du logo : boutons, liens, élément choisi.
+          DEFAULT: "#27247F",
+          // Indigo appuyé : survol et pression.
+          hover: "#1C1A5E",
+          light: "#5E5BA8",
+          // Brume : fond d'un élément choisi, pastille de marque.
+          surface: "#E6E5F3",
         },
+        // Citron du point du logo : seulement sur l'indigo ou l'encre
+        // (1,2:1 sur blanc, illisible sur fond clair).
+        citron: "#C9F04B",
         danger: {
-          DEFAULT: "#BE4947",
-          surface: "#F7E8E7",
+          DEFAULT: "#D92D20",
+          hover: "#B42318",
+          surface: "#FEECEB",
         },
         success: {
-          DEFAULT: "#32963C",
-          surface: "#ECF5EB",
+          DEFAULT: "#12805C",
+          surface: "#E6F6EF",
         },
-        bg: "#FBF9F7",
+        warning: {
+          DEFAULT: "#B54708",
+          surface: "#FFF4E5",
+        },
+        // Papier : fond de page. Les cartes restent blanches.
+        bg: "#F6F6F1",
         surface: "#FFFFFF",
         ink: {
-          primary: "#0B2A47",
-          secondary: "#5B5B58",
-          muted: "#A0A09A",
+          primary: "#15142C",
+          secondary: "#4A4870",
+          // 5,5:1 sur le papier : lisible même en petit.
+          muted: "#625F86",
         },
         line: {
-          DEFAULT: "#E8E6E0",
-          strong: "#C8C6C0",
+          DEFAULT: "#E4E3EC",
+          strong: "#C9C7DA",
         },
-        // Deuxième teinte de série (graphiques à 2 séries uniquement) —
-        // validée par le validateur de palette du skill dataviz (ΔE normal
-        // 30.8, ΔE protan 21.4 vs primary). Jamais réutilisée pour un statut.
-        chart: {
-          secondary: "#3D6FA8",
+        // Fond d'une pastille neutre (statut sans jugement).
+        neutral: {
+          surface: "#EFEEF4",
         },
       },
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["Outfit", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       borderRadius: {
-        sm: "6px",
-        md: "12px",
+        sm: "8px",
+        md: "14px",
         lg: "20px",
       },
       boxShadow: {
-        card: "0 2px 8px rgba(11,42,71,0.06), 0 0 1px rgba(11,42,71,0.04)",
+        card: "0 1px 2px rgba(21,20,44,0.04), 0 2px 10px rgba(21,20,44,0.04)",
+        pop: "0 8px 28px rgba(21,20,44,0.14), 0 1px 3px rgba(21,20,44,0.08)",
       },
     },
   },

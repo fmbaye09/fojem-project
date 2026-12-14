@@ -6,9 +6,18 @@ import type { BookingStatus, TripStatus } from "../../types/api";
 export const TRIP_STATUS_LABEL: Record<TripStatus, string> = {
   open: "Ouvert",
   full: "Complet",
-  in_progress: "En cours",
+  in_progress: "En route",
   completed: "Terminé",
   cancelled: "Annulé",
+};
+
+/** Libellés au pluriel, pour les filtres (« Ouverts », « En route »...). */
+export const TRIP_STATUS_PLURAL: Record<TripStatus, string> = {
+  open: "Ouverts",
+  full: "Complets",
+  in_progress: "En route",
+  completed: "Terminés",
+  cancelled: "Annulés",
 };
 
 export const TRIP_STATUS_TONE = {

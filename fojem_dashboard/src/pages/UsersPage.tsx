@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Search, UserCheck, UserX, Car, ClipboardCheck, RotateCw } from "lucide-react";
 import { useApi } from "../lib/useApi";
 import { apiFetch, ApiError } from "../lib/api";
@@ -6,13 +7,18 @@ import type { Paginated, PlatformUser, Driver } from "../types/api";
 import { Card } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
-import { Input } from "../components/ui/Input";
+import { SearchInput } from "../components/ui/SearchInput";
+import { FilterChips } from "../components/ui/FilterChips";
+import { Table, Th, Td, Tr } from "../components/ui/Table";
+import { useDebounced } from "../lib/useDebounced";
 import { Select } from "../components/ui/Select";
 import { Skeleton } from "../components/ui/Skeleton";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
 import { Pagination } from "../components/ui/Pagination";
 import { Modal } from "../components/ui/Modal";
+import { PageHeader } from "../components/ui/PageHeader";
+import { Tabs, type TabItem } from "../components/ui/Tabs";
 import { formatDate } from "../lib/utils";
 import { useAuthStore } from "../store/useAuthStore";
 import { DriverDocumentsPanel } from "../components/users/DriverDocumentsPanel";
@@ -29,9 +35,12 @@ import {
   IDENTITY_DOC_TYPE_LABEL,
 } from "../components/users/statusLabels";
 
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
+
 function UsersTab() {
   const canEdit = useAuthStore((s) => s.hasPermission("users", "edit"));
-  const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const search = useDebounced(searchInput.trim());
   const [status, setStatus] = useState("");
   const [identityStatus, setIdentityStatus] = useState("");
   const [page, setPage] = useState(1);
@@ -74,48 +83,52 @@ function UsersTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap gap-2">
-        <div className="relative">
-          <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted" />
-          <Input
-            placeholder="Nom, e-mail, téléphone…"
-            value={search}
-            onChange={(e) => {
-              setPage(1);
-              setSearch(e.target.value);
-            }}
-            className="pl-8 w-64"
-          />
-        </div>
-        <Select
-          value={status}
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchInput
+          placeholder="Nom, e-mail ou téléphone"
+          aria-label="Rechercher un utilisateur"
+          value={searchInput}
           onChange={(e) => {
             setPage(1);
-            setStatus(e.target.value);
+            setSearchInput(e.target.value);
           }}
-        >
-          <option value="">Tous les statuts</option>
-          <option value="active">Actif</option>
-          <option value="disabled">Désactivé</option>
-          <option value="deleted">Supprimé</option>
-        </Select>
+          onClear={() => {
+            setPage(1);
+            setSearchInput("");
+          }}
+        />
+        <FilterChips
+          label="Statut du compte"
+          value={status}
+          onChange={(v) => {
+            setPage(1);
+            setStatus(v);
+          }}
+          options={[
+            { id: "", label: "Tous" },
+            { id: "active", label: "Actifs" },
+            { id: "disabled", label: "Désactivés" },
+            { id: "deleted", label: "Supprimés" },
+          ]}
+        />
         <Select
+          aria-label="Pièce d'identité"
           value={identityStatus}
           onChange={(e) => {
             setPage(1);
             setIdentityStatus(e.target.value);
           }}
         >
-          <option value="">Toutes les pièces d'identité</option>
-          <option value="pending">Identité en attente</option>
+          <option value="">Toutes les identités</option>
+          <option value="pending">Identité à examiner</option>
           <option value="approved">Identité validée</option>
-          <option value="rejected">Identité rejetée</option>
-          <option value="none">Sans pièce d'identité</option>
+          <option value="rejected">Identité refusée</option>
+          <option value="none">Sans pièce d’identité</option>
         </Select>
       </div>
 
       <Card className="overflow-hidden">
-        {loading ? (
+        {loading && !data ? (
           <div className="p-4 flex flex-col gap-2">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-11 rounded-sm" />
@@ -126,31 +139,31 @@ function UsersTab() {
         ) : !data || data.data.length === 0 ? (
           <EmptyState icon={Search} title="Aucun utilisateur trouvé" description="Essayez d'élargir votre recherche ou vos filtres." />
         ) : (
-          <table className="w-full text-sm">
+          <Table>
             <thead>
-              <tr className="border-b border-line text-left text-xs text-ink-muted">
-                <th className="px-4 py-2.5 font-medium">Nom</th>
-                <th className="px-4 py-2.5 font-medium">Contact</th>
-                <th className="px-4 py-2.5 font-medium">Statut</th>
-                <th className="px-4 py-2.5 font-medium">Chauffeur</th>
-                <th className="px-4 py-2.5 font-medium">Identité</th>
-                <th className="px-4 py-2.5 font-medium">Inscrit le</th>
-                {canEdit && <th className="px-4 py-2.5 font-medium text-right">Action</th>}
+              <tr>
+                <Th>Nom</Th>
+                <Th>Contact</Th>
+                <Th>Statut</Th>
+                <Th>Profil</Th>
+                <Th>Identité</Th>
+                <Th>Inscrit le</Th>
+                {canEdit && <Th align="right">Action</Th>}
               </tr>
             </thead>
             <tbody>
               {data.data.map((u) => (
-                <tr key={u.id} className="border-b border-line last:border-0 hover:bg-bg/60">
-                  <td className="px-4 py-2.5 font-medium text-ink-primary">{u.full_name}</td>
-                  <td className="px-4 py-2.5 text-ink-secondary">
+                <Tr key={u.id}>
+                  <Td className="font-medium text-ink-primary">{u.full_name}</Td>
+                  <Td className="text-ink-secondary">
                     <div>{u.email}</div>
                     <div className="text-xs text-ink-muted">{u.phone_number}</div>
-                  </td>
-                  <td className="px-4 py-2.5">
+                  </Td>
+                  <Td>
                     <Badge tone={ACCOUNT_STATUS_TONE[u.account_status]}>{ACCOUNT_STATUS_LABEL[u.account_status]}</Badge>
-                  </td>
-                  <td className="px-4 py-2.5 text-ink-secondary">{u.is_driver ? "Oui" : "Non"}</td>
-                  <td className="px-4 py-2.5">
+                  </Td>
+                  <Td className="text-ink-secondary">{u.is_driver ? "Chauffeur" : "Passager"}</Td>
+                  <Td>
                     {u.identity_status && u.identity_status !== "none" ? (
                       <div className="flex items-center gap-1.5">
                         <Badge tone={IDENTITY_STATUS_TONE[u.identity_status]}>
@@ -159,7 +172,7 @@ function UsersTab() {
                         <button
                           type="button"
                           onClick={() => setSelectedForIdentity(u)}
-                          className="text-xs text-primary hover:underline font-medium"
+                          className="text-[13px] text-primary hover:underline font-medium"
                         >
                           {u.identity_status === "pending" ? "Examiner" : "Voir"}
                         </button>
@@ -167,40 +180,42 @@ function UsersTab() {
                     ) : (
                       <span className="text-xs text-ink-muted">Non fournie</span>
                     )}
-                  </td>
-                  <td className="px-4 py-2.5 text-ink-secondary">{formatDate(u.created_at)}</td>
+                  </Td>
+                  <Td className="text-ink-secondary">{formatDate(u.created_at)}</Td>
                   {canEdit && (
-                    <td className="px-4 py-2.5 text-right">
+                    <Td align="right">
                       {u.account_status === "active" ? (
                         <Button
                           variant="secondary"
+                          size="sm"
                           onClick={() => {
                             setNextStatus("disabled");
                             setConfirmTarget(u);
                           }}
                         >
-                          <UserX size={14} /> Désactiver
+                          <UserX size={14} aria-hidden="true" /> Désactiver
                         </Button>
                       ) : u.account_status === "disabled" ? (
                         <Button
                           variant="secondary"
+                          size="sm"
                           onClick={() => {
                             setNextStatus("active");
                             setConfirmTarget(u);
                           }}
                         >
-                          <UserCheck size={14} /> Réactiver
+                          <UserCheck size={14} aria-hidden="true" /> Réactiver
                         </Button>
                       ) : null}
-                    </td>
+                    </Td>
                   )}
-                </tr>
+                </Tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         )}
         {data && (
-          <div className="px-4 pb-3">
+          <div className="px-5 pb-4">
             <Pagination page={data.current_page} lastPage={data.last_page} total={data.total} onChange={setPage} />
           </div>
         )}
@@ -268,23 +283,23 @@ function DriversTab({ onDriverReviewed }: { onDriverReviewed: (driver: Driver) =
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex gap-2">
-        <Select
-          value={verification}
-          onChange={(e) => {
-            setPage(1);
-            setVerification(e.target.value);
-          }}
-        >
-          <option value="">Tous les statuts de vérification</option>
-          <option value="pending">En attente</option>
-          <option value="approved">Approuvé</option>
-          <option value="rejected">Rejeté</option>
-        </Select>
-      </div>
+      <FilterChips
+        label="Vérification du chauffeur"
+        value={verification}
+        onChange={(v) => {
+          setPage(1);
+          setVerification(v);
+        }}
+        options={[
+          { id: "", label: "Tous" },
+          { id: "pending", label: "En attente" },
+          { id: "approved", label: "Approuvés" },
+          { id: "rejected", label: "Refusés" },
+        ]}
+      />
 
       <Card className="overflow-hidden">
-        {loading ? (
+        {loading && !data ? (
           <div className="p-4 flex flex-col gap-2">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-11 rounded-sm" />
@@ -295,22 +310,22 @@ function DriversTab({ onDriverReviewed }: { onDriverReviewed: (driver: Driver) =
         ) : !data || data.data.length === 0 ? (
           <EmptyState icon={Car} title="Aucun chauffeur trouvé" description="Aucun chauffeur ne correspond à ce filtre." />
         ) : (
-          <table className="w-full text-sm">
+          <Table>
             <thead>
-              <tr className="border-b border-line text-left text-xs text-ink-muted">
-                <th className="px-4 py-2.5 font-medium">Chauffeur</th>
-                <th className="px-4 py-2.5 font-medium">Compte</th>
-                <th className="px-4 py-2.5 font-medium">Vérification</th>
-                <th className="px-4 py-2.5 font-medium">Note moyenne</th>
-                <th className="px-4 py-2.5 font-medium">Trajets réalisés</th>
-                <th className="px-4 py-2.5 font-medium text-right">Documents</th>
+              <tr>
+                <Th>Chauffeur</Th>
+                <Th>Compte</Th>
+                <Th>Vérification</Th>
+                <Th>Note moyenne</Th>
+                <Th>Trajets réalisés</Th>
+                <Th align="right">Documents</Th>
               </tr>
             </thead>
             <tbody>
               {data.data.map((d) => (
-                <tr key={d.id} className="border-b border-line last:border-0 hover:bg-bg/60">
-                  <td className="px-4 py-2.5 font-medium text-ink-primary">{d.user?.full_name ?? "—"}</td>
-                  <td className="px-4 py-2.5">
+                <Tr key={d.id}>
+                  <Td className="font-medium text-ink-primary">{d.user?.full_name ?? "—"}</Td>
+                  <Td>
                     {d.user ? (
                       <Badge tone={ACCOUNT_STATUS_TONE[d.user.account_status]}>
                         {ACCOUNT_STATUS_LABEL[d.user.account_status]}
@@ -318,24 +333,26 @@ function DriversTab({ onDriverReviewed }: { onDriverReviewed: (driver: Driver) =
                     ) : (
                       <span className="text-ink-muted">—</span>
                     )}
-                  </td>
-                  <td className="px-4 py-2.5">
+                  </Td>
+                  <Td>
                     <Badge tone={VERIFICATION_TONE[d.verification_status]}>{VERIFICATION_LABEL[d.verification_status]}</Badge>
-                  </td>
-                  <td className="px-4 py-2.5 text-ink-secondary">{d.average_rating ? `${d.average_rating} / 5` : "—"}</td>
-                  <td className="px-4 py-2.5 text-ink-secondary">{d.total_trips_completed}</td>
-                  <td className="px-4 py-2.5 text-right">
-                    <Button variant="secondary" onClick={() => setSelected(d)}>
+                  </Td>
+                  <Td className="text-ink-secondary tabular">
+                    {d.average_rating ? `${String(d.average_rating).replace(".", ",")} / 5` : "—"}
+                  </Td>
+                  <Td className="text-ink-secondary tabular">{d.total_trips_completed}</Td>
+                  <Td align="right">
+                    <Button variant="secondary" size="sm" onClick={() => setSelected(d)}>
                       Voir les documents
                     </Button>
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         )}
         {data && (
-          <div className="px-4 pb-3">
+          <div className="px-5 pb-4">
             <Pagination page={data.current_page} lastPage={data.last_page} total={data.total} onChange={setPage} />
           </div>
         )}
@@ -380,8 +397,8 @@ function PendingActivationTab({ queue }: { queue: PendingQueue }) {
           Chauffeurs en attente de validation ayant envoyé au moins une pièce, du plus ancien au plus récent. Le compte
           est activé automatiquement dès que les {total} pièces sont approuvées.
         </p>
-        <Button variant="secondary" onClick={reload} disabled={loading}>
-          <RotateCw size={14} /> Actualiser
+        <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
+          <RotateCw size={14} aria-hidden="true" /> Actualiser
         </Button>
       </div>
 
@@ -407,45 +424,49 @@ function PendingActivationTab({ queue }: { queue: PendingQueue }) {
             description="Tous les chauffeurs ayant envoyé des documents ont été traités."
           />
         ) : (
-          <table className="w-full text-sm">
+          <Table>
             <thead>
-              <tr className="border-b border-line text-left text-xs text-ink-muted">
-                <th className="px-4 py-2.5 font-medium">Chauffeur</th>
-                <th className="px-4 py-2.5 font-medium">En attente depuis</th>
-                <th className="px-4 py-2.5 font-medium">Pièces fournies</th>
-                <th className="px-4 py-2.5 font-medium">À examiner</th>
-                <th className="px-4 py-2.5 font-medium text-right">Action</th>
+              <tr>
+                <Th>Chauffeur</Th>
+                <Th>En attente depuis</Th>
+                <Th>Pièces fournies</Th>
+                <Th>À examiner</Th>
+                <Th align="right">Action</Th>
               </tr>
             </thead>
             <tbody>
               {entries.map((e) => (
-                <tr key={e.driver.id} className="border-b border-line last:border-0 hover:bg-bg/60">
-                  <td className="px-4 py-2.5">
+                <Tr key={e.driver.id}>
+                  <Td>
                     <div className="font-medium text-ink-primary">{e.driver.user?.full_name ?? "—"}</div>
                     <div className="text-xs text-ink-muted">{e.driver.user?.phone_number}</div>
-                  </td>
-                  <td className="px-4 py-2.5 text-ink-secondary">{formatDate(e.waitingSince)}</td>
-                  <td className="px-4 py-2.5 text-ink-secondary">
+                  </Td>
+                  <Td className="text-ink-secondary">{formatDate(e.waitingSince)}</Td>
+                  <Td className="text-ink-secondary">
                     {e.provided} / {total}
-                    {e.approved > 0 && <span className="text-xs text-ink-muted"> · {e.approved} approuvée(s)</span>}
-                    {e.rejected > 0 && <span className="text-xs text-danger"> · {e.rejected} rejetée(s)</span>}
-                  </td>
-                  <td className="px-4 py-2.5">
+                    {e.approved > 0 && (
+                      <span className="text-xs text-ink-muted"> · {plural(e.approved, "approuvée", "approuvées")}</span>
+                    )}
+                    {e.rejected > 0 && (
+                      <span className="text-xs text-danger"> · {plural(e.rejected, "refusée", "refusées")}</span>
+                    )}
+                  </Td>
+                  <Td>
                     {e.toReview > 0 ? (
-                      <Badge tone="primary">{e.toReview} à examiner</Badge>
+                      <Badge tone="warning">{e.toReview} à examiner</Badge>
                     ) : (
                       <span className="text-xs text-ink-muted">En attente du chauffeur</span>
                     )}
-                  </td>
-                  <td className="px-4 py-2.5 text-right">
-                    <Button variant={e.toReview > 0 ? "primary" : "secondary"} onClick={() => setSelected(e.driver)}>
+                  </Td>
+                  <Td align="right">
+                    <Button size="sm" variant={e.toReview > 0 ? "primary" : "secondary"} onClick={() => setSelected(e.driver)}>
                       Examiner
                     </Button>
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         )}
       </Card>
 
@@ -463,7 +484,8 @@ function PendingActivationTab({ queue }: { queue: PendingQueue }) {
 
 function IdentitiesQueueTab({ onIdentityReviewed }: { onIdentityReviewed?: () => void }) {
   const [identityStatus, setIdentityStatus] = useState<string>("pending");
-  const [search, setSearch] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const search = useDebounced(searchInput.trim());
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<PlatformUser | null>(null);
 
@@ -482,39 +504,42 @@ function IdentitiesQueueTab({ onIdentityReviewed }: { onIdentityReviewed?: () =>
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-2">
-          <div className="relative">
-            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted" />
-            <Input
-              placeholder="Nom, téléphone, email…"
-              value={search}
-              onChange={(e) => {
-                setPage(1);
-                setSearch(e.target.value);
-              }}
-              className="pl-8 w-64"
-            />
-          </div>
-          <Select
-            value={identityStatus}
+        <div className="flex flex-wrap items-center gap-2">
+          <SearchInput
+            placeholder="Nom, téléphone ou e-mail"
+            aria-label="Rechercher une identité"
+            value={searchInput}
             onChange={(e) => {
               setPage(1);
-              setIdentityStatus(e.target.value);
+              setSearchInput(e.target.value);
             }}
-          >
-            <option value="pending">En attente de vérification</option>
-            <option value="approved">Identités approuvées</option>
-            <option value="rejected">Identités rejetées</option>
-            <option value="">Tous les dossiers</option>
-          </Select>
+            onClear={() => {
+              setPage(1);
+              setSearchInput("");
+            }}
+          />
+          <FilterChips
+            label="Statut de la pièce"
+            value={identityStatus}
+            onChange={(v) => {
+              setPage(1);
+              setIdentityStatus(v);
+            }}
+            options={[
+              { id: "pending", label: "À examiner" },
+              { id: "approved", label: "Validées" },
+              { id: "rejected", label: "Refusées" },
+              { id: "", label: "Toutes" },
+            ]}
+          />
         </div>
-        <Button variant="secondary" onClick={reload} disabled={loading}>
-          <RotateCw size={14} /> Actualiser
+        <Button variant="secondary" size="sm" onClick={reload} disabled={loading}>
+          <RotateCw size={14} aria-hidden="true" /> Actualiser
         </Button>
       </div>
 
       <Card className="overflow-hidden">
-        {loading ? (
+        {loading && !data ? (
           <div className="p-4 flex flex-col gap-2">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-11 rounded-sm" />
@@ -525,66 +550,71 @@ function IdentitiesQueueTab({ onIdentityReviewed }: { onIdentityReviewed?: () =>
         ) : !data || data.data.length === 0 ? (
           <EmptyState
             icon={ClipboardCheck}
-            title="Aucun dossier d'identité à traiter"
-            description="Aucun voyageur ou chauffeur ne correspond aux critères sélectionnés."
+            title={identityStatus === "pending" ? "Aucune pièce à examiner" : "Aucune pièce d’identité"}
+            description={
+              identityStatus === "pending"
+                ? "Toutes les pièces envoyées ont été traitées."
+                : "Aucun passager ni chauffeur ne correspond à ces critères."
+            }
           />
         ) : (
-          <table className="w-full text-sm">
+          <Table>
             <thead>
-              <tr className="border-b border-line text-left text-xs text-ink-muted">
-                <th className="px-4 py-2.5 font-medium">Utilisateur</th>
-                <th className="px-4 py-2.5 font-medium">Type de pièce</th>
-                <th className="px-4 py-2.5 font-medium">N° Document</th>
-                <th className="px-4 py-2.5 font-medium">Statut</th>
-                <th className="px-4 py-2.5 font-medium">Date de soumission</th>
-                <th className="px-4 py-2.5 font-medium text-right">Action</th>
+              <tr>
+                <Th>Utilisateur</Th>
+                <Th>Type de pièce</Th>
+                <Th>Numéro</Th>
+                <Th>Statut</Th>
+                <Th>Envoyée le</Th>
+                <Th align="right">Action</Th>
               </tr>
             </thead>
             <tbody>
               {data.data.map((u) => (
-                <tr key={u.id} className="border-b border-line last:border-0 hover:bg-bg/60">
-                  <td className="px-4 py-2.5">
+                <Tr key={u.id}>
+                  <Td>
                     <div className="font-medium text-ink-primary flex items-center gap-2">
                       <span>{u.full_name}</span>
-                      <Badge tone={u.is_driver ? "primary" : "neutral"} className="text-[11px] py-0 px-1.5">
+                      <Badge tone={u.is_driver ? "primary" : "neutral"} dot={false} className="text-[11px] py-0 px-2">
                         {u.is_driver ? "Chauffeur" : "Passager"}
                       </Badge>
                     </div>
                     <div className="text-xs text-ink-muted">
                       {u.phone_number} · {u.email}
                     </div>
-                  </td>
-                  <td className="px-4 py-2.5">
+                  </Td>
+                  <Td>
                     <span className="font-medium text-ink-primary">
                       {u.identity_document_type ? IDENTITY_DOC_TYPE_LABEL[u.identity_document_type] : "—"}
                     </span>
-                  </td>
-                  <td className="px-4 py-2.5 text-ink-secondary">
+                  </Td>
+                  <Td className="text-ink-secondary">
                     {u.identity_document_number || <span className="text-ink-muted">—</span>}
-                  </td>
-                  <td className="px-4 py-2.5">
+                  </Td>
+                  <Td>
                     <Badge tone={IDENTITY_STATUS_TONE[u.identity_status ?? "none"]}>
                       {IDENTITY_STATUS_LABEL[u.identity_status ?? "none"]}
                     </Badge>
-                  </td>
-                  <td className="px-4 py-2.5 text-ink-secondary">
+                  </Td>
+                  <Td className="text-ink-secondary">
                     {u.identity_submitted_at ? formatDate(u.identity_submitted_at) : formatDate(u.created_at)}
-                  </td>
-                  <td className="px-4 py-2.5 text-right">
+                  </Td>
+                  <Td align="right">
                     <Button
+                      size="sm"
                       variant={u.identity_status === "pending" ? "primary" : "secondary"}
                       onClick={() => setSelected(u)}
                     >
-                      {u.identity_status === "pending" ? "Examiner" : "Voir détails"}
+                      {u.identity_status === "pending" ? "Examiner" : "Voir"}
                     </Button>
-                  </td>
-                </tr>
+                  </Td>
+                </Tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         )}
         {data && (
-          <div className="px-4 pb-3">
+          <div className="px-5 pb-4">
             <Pagination page={data.current_page} lastPage={data.last_page} total={data.total} onChange={setPage} />
           </div>
         )}
@@ -613,10 +643,21 @@ function IdentitiesQueueTab({ onIdentityReviewed }: { onIdentityReviewed?: () =>
 
 type Tab = "users" | "identities" | "pending" | "drivers";
 
+// Onglet dans l'adresse (?onglet=…) : la vue d'ensemble y renvoie directement.
+const TAB_PARAM: Record<Tab, string> = {
+  users: "utilisateurs",
+  identities: "identites",
+  pending: "dossiers",
+  drivers: "chauffeurs",
+};
+
 export function UsersPage() {
-  const [tab, setTab] = useState<Tab>("users");
+  const [params, setParams] = useSearchParams();
+  const fromUrl = (Object.keys(TAB_PARAM) as Tab[]).find((k) => TAB_PARAM[k] === params.get("onglet"));
   // La file de validation lit les documents : réservée aux admins qui en ont le droit.
   const canViewDocuments = useAuthStore((s) => s.hasPermission("driver_documents", "view"));
+  const tab: Tab = fromUrl && (fromUrl !== "pending" || canViewDocuments) ? fromUrl : "users";
+  const setTab = (t: Tab) => setParams(t === "users" ? {} : { onglet: TAB_PARAM[t] }, { replace: true });
   // Chargée au niveau de la page pour que le compteur de l'onglet soit visible d'emblée.
   const queue = usePendingDriversQueue(canViewDocuments);
   const pendingCount = queue.entries?.length ?? null;
@@ -627,40 +668,21 @@ export function UsersPage() {
   });
   const pendingIdentitiesCount = pendingIdentities.data?.total ?? 0;
 
-  const tabs: { id: Tab; label: string; badge?: number | null }[] = [
+  const tabs: TabItem<Tab>[] = [
     { id: "users", label: "Tous les utilisateurs" },
-    { id: "identities", label: "Identités voyageurs", badge: pendingIdentitiesCount },
-    ...(canViewDocuments ? [{ id: "pending" as const, label: "Dossiers véhicules chauffeurs", badge: pendingCount }] : []),
+    { id: "identities", label: "Identités des passagers", badge: pendingIdentitiesCount },
+    ...(canViewDocuments ? [{ id: "pending" as const, label: "Dossiers chauffeurs à valider", badge: pendingCount }] : []),
     { id: "drivers", label: "Chauffeurs" },
   ];
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold text-ink-primary">Utilisateurs & Vérifications</h1>
-        <p className="text-sm text-ink-secondary mt-0.5">
-          Comptes utilisateurs, validation des pièces d'identité voyageurs (CNI / Permis) et dossiers chauffeurs.
-        </p>
-      </div>
+      <PageHeader
+        title="Utilisateurs"
+        description="Comptes des passagers et des chauffeurs, pièces d’identité et dossiers des chauffeurs à valider."
+      />
 
-      <div className="flex gap-1 border-b border-line">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setTab(t.id)}
-            className={`inline-flex items-center gap-2 px-3 h-9 text-sm font-medium border-b-2 -mb-px transition-colors ${
-              tab === t.id ? "border-primary text-primary" : "border-transparent text-ink-secondary hover:text-ink-primary"
-            }`}
-          >
-            {t.label}
-            {t.badge !== undefined && t.badge !== null && t.badge > 0 && (
-              <span className="min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-xs font-semibold inline-flex items-center justify-center">
-                {t.badge}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      <Tabs tabs={tabs} value={tab} onChange={setTab} label="Rubriques des utilisateurs" />
 
       {tab === "users" ? (
         <UsersTab />

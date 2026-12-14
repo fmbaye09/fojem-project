@@ -9,8 +9,9 @@ import type {
 
 // Libellés français + tons de Badge pour les statuts renvoyés bruts par
 // l'API. Ne jamais afficher la valeur d'enum telle quelle à l'écran.
-// Tons : uniquement ceux exposés par <Badge> (tokens Tailwind existants) —
-// "primary" est l'orange de marque, utilisé pour "à traiter".
+// Tons : uniquement ceux exposés par <Badge>. « warning » (orange) marque ce
+// qui attend une action de l'équipe, comme les cartes « À traiter » de la
+// vue d'ensemble.
 
 export const ACCOUNT_STATUS_LABEL: Record<AccountStatus, string> = {
   active: "Actif",
@@ -23,21 +24,21 @@ export const ACCOUNT_STATUS_TONE = { active: "success", disabled: "danger", dele
 export const VERIFICATION_LABEL: Record<VerificationStatus, string> = {
   pending: "En attente",
   approved: "Approuvé",
-  rejected: "Rejeté",
+  rejected: "Refusé",
 };
 
-export const VERIFICATION_TONE = { pending: "primary", approved: "success", rejected: "danger" } as const;
+export const VERIFICATION_TONE = { pending: "warning", approved: "success", rejected: "danger" } as const;
 
 export const IDENTITY_STATUS_LABEL: Record<IdentityStatus, string> = {
-  none: "Non soumis",
-  pending: "En attente",
-  approved: "Validé",
-  rejected: "Rejeté",
+  none: "Non fournie",
+  pending: "À examiner",
+  approved: "Validée",
+  rejected: "Refusée",
 };
 
 export const IDENTITY_STATUS_TONE = {
   none: "neutral",
-  pending: "primary",
+  pending: "warning",
   approved: "success",
   rejected: "danger",
 } as const;

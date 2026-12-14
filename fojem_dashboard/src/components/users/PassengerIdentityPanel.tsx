@@ -191,7 +191,7 @@ export function PassengerIdentityPanel({ user, onReviewed }: PassengerIdentityPa
                 <button
                   type="button"
                   onClick={() => setZoomUrl(frontUrl)}
-                  className="absolute bottom-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors"
+                  className="absolute bottom-2 right-2 p-1.5 rounded-full bg-ink-primary/60 text-white hover:bg-ink-primary/80 transition-colors"
                   title="Agrandir"
                 >
                   <ZoomIn size={14} />
@@ -231,7 +231,7 @@ export function PassengerIdentityPanel({ user, onReviewed }: PassengerIdentityPa
                 <button
                   type="button"
                   onClick={() => setZoomUrl(backUrl)}
-                  className="absolute bottom-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-black/80 transition-colors"
+                  className="absolute bottom-2 right-2 p-1.5 rounded-full bg-ink-primary/60 text-white hover:bg-ink-primary/80 transition-colors"
                   title="Agrandir"
                 >
                   <ZoomIn size={14} />
@@ -325,7 +325,7 @@ export function PassengerIdentityPanel({ user, onReviewed }: PassengerIdentityPa
       {/* Modal Zoom Image */}
       {zoomUrl && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 backdrop-blur-sm cursor-pointer"
+          className="fixed inset-0 z-50 bg-ink-primary/85 flex items-center justify-center p-4 backdrop-blur-sm cursor-pointer"
           onClick={() => setZoomUrl(null)}
         >
           <div className="relative max-w-4xl max-h-[90vh]" onClick={(e) => e.stopPropagation()}>

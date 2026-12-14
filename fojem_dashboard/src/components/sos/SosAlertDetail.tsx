@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, Polyline, Popup, useMap } from "react-leaflet";
-import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Car, Loader2, Mic, Phone, Siren, User } from "lucide-react";
 import { useApi } from "../../lib/useApi";
@@ -10,23 +9,13 @@ import type { SosAlert, SosPerson } from "../../types/api";
 import { Badge } from "../ui/Badge";
 import { ErrorState } from "../ui/ErrorState";
 import { Skeleton } from "../ui/Skeleton";
+import { carMarker, ROUTE, sosMarker } from "../map/markers";
 
 /** Rafraîchissement de la fiche pendant qu'elle est ouverte. */
 const REFRESH_MS = 10_000;
 
-const sosIcon = L.divIcon({
-  className: "",
-  html: '<div style="width:22px;height:22px;border-radius:50%;background:#EA3C3F;border:3px solid #fff;box-shadow:0 0 0 6px rgba(234,60,63,.3)"></div>',
-  iconSize: [22, 22],
-  iconAnchor: [11, 11],
-});
-
-const carIcon = L.divIcon({
-  className: "",
-  html: '<div style="width:16px;height:16px;border-radius:50%;background:#00A58C;border:3px solid #fff"></div>',
-  iconSize: [16, 16],
-  iconAnchor: [8, 8],
-});
+const sosIcon = sosMarker();
+const carIcon = carMarker();
 
 function Recenter({ lat, lng }: { lat: number; lng: number }) {
   const map = useMap();
@@ -139,7 +128,7 @@ export function SosAlertDetail({ alertId }: { alertId: string }) {
         )}
       </div>
 
-      <div className="h-72 rounded-sm overflow-hidden border border-line">
+      <div className="bk-map h-72 rounded-sm overflow-hidden border border-line">
         {hasPosition ? (
           <MapContainer center={[alert.last_lat!, alert.last_lng!]} zoom={15} style={{ height: "100%" }}>
             <TileLayer
@@ -147,7 +136,7 @@ export function SosAlertDetail({ alertId }: { alertId: string }) {
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
             <Recenter lat={alert.last_lat!} lng={alert.last_lng!} />
-            {path.length > 1 && <Polyline positions={path} pathOptions={{ color: "#EA3C3F", weight: 4 }} />}
+            {path.length > 1 && <Polyline positions={path} pathOptions={{ color: ROUTE.sos, weight: 4, opacity: 0.85 }} />}
             <Marker position={[alert.last_lat!, alert.last_lng!]} icon={sosIcon}>
               <Popup>
                 Dernière position

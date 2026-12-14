@@ -14,17 +14,33 @@ export function Pagination({
 }) {
   if (lastPage <= 1) return null;
   return (
-    <div className="flex items-center justify-between pt-3">
-      <span className="text-xs text-ink-muted">{total} résultat{total > 1 ? "s" : ""}</span>
+    <div className="flex items-center justify-between gap-3 pt-4">
+      <span className="text-[13px] text-ink-muted tabular">
+        {total.toLocaleString("fr-FR")} résultat{total > 1 ? "s" : ""}
+      </span>
       <div className="flex items-center gap-2">
-        <Button variant="secondary" disabled={page <= 1} onClick={() => onChange(page - 1)}>
-          <ChevronLeft size={15} />
+        <Button
+          variant="secondary"
+          size="sm"
+          className="w-8 px-0"
+          disabled={page <= 1}
+          onClick={() => onChange(page - 1)}
+          aria-label="Page précédente"
+        >
+          <ChevronLeft size={16} />
         </Button>
-        <span className="text-xs text-ink-secondary">
-          Page {page} / {lastPage}
+        <span className="text-[13px] text-ink-secondary tabular min-w-[84px] text-center">
+          Page {page} sur {lastPage}
         </span>
-        <Button variant="secondary" disabled={page >= lastPage} onClick={() => onChange(page + 1)}>
-          <ChevronRight size={15} />
+        <Button
+          variant="secondary"
+          size="sm"
+          className="w-8 px-0"
+          disabled={page >= lastPage}
+          onClick={() => onChange(page + 1)}
+          aria-label="Page suivante"
+        >
+          <ChevronRight size={16} />
         </Button>
       </div>
     </div>

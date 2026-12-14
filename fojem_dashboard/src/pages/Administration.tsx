@@ -3,7 +3,10 @@ import { UserPlus, Shield, Lock } from "lucide-react";
 import { useApi } from "../lib/useApi";
 import { apiFetch, ApiError } from "../lib/api";
 import type { AdminUser, AdminRole } from "../types/api";
-import { Card } from "../components/ui/Card";
+import { Card, CardHeader } from "../components/ui/Card";
+import { PageHeader } from "../components/ui/PageHeader";
+import { Table, Th, Td, Tr } from "../components/ui/Table";
+import { initialsOf, roleLabel } from "../lib/labels";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
@@ -15,6 +18,21 @@ import { Modal } from "../components/ui/Modal";
 import { formatDate } from "../lib/utils";
 import { useAuthStore } from "../store/useAuthStore";
 import { CommissionSettings } from "../components/finance/CommissionSettings";
+
+/** Rubriques protégées par les droits (clé = `admin_permissions.resource`). */
+const RESOURCE_LABELS: Record<string, string> = {
+  "*": "Tout le tableau de bord",
+  users: "Utilisateurs",
+  driver_documents: "Dossiers des chauffeurs",
+  trips: "Trajets",
+  sos_alerts: "Alertes SOS",
+  disputes: "Litiges",
+  payout_requests: "Retraits et crédit",
+  transactions: "Opérations",
+  platform_settings: "Commission",
+};
+const ACTION_LABELS: Record<string, string> = { view: "voir", edit: "modifier", delete: "supprimer" };
+const ACTION_ORDER = ["view", "edit", "delete"];
 
 function AdminUsersSection() {
   const isSuperAdmin = useAuthStore((s) => s.isSuperAdmin());
@@ -42,20 +60,21 @@ function AdminUsersSection() {
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between gap-2 p-4 border-b border-line">
-        <h2 className="text-sm font-semibold text-ink-primary flex items-center gap-2">
-          <Shield size={16} /> Comptes admin
-        </h2>
-        {isSuperAdmin ? (
-          <Button onClick={() => setOpen(true)}>
-            <UserPlus size={14} /> Nouveau compte
-          </Button>
-        ) : (
-          <span className="text-xs text-ink-muted flex items-center gap-1.5">
-            <Lock size={12} /> Réservé aux super administrateurs
-          </span>
-        )}
-      </div>
+      <CardHeader
+        title="Comptes de l’équipe"
+        description="Les personnes qui ont accès à ce tableau de bord, et leur rôle."
+        actions={
+          isSuperAdmin ? (
+            <Button size="sm" onClick={() => setOpen(true)}>
+              <UserPlus size={14} aria-hidden="true" /> Nouveau compte
+            </Button>
+          ) : (
+            <span className="text-xs text-ink-muted flex items-center gap-1.5">
+              <Lock size={12} aria-hidden="true" /> Réservé aux super administrateurs
+            </span>
+          )
+        }
+      />
 
       {loading ? (
         <div className="p-4 flex flex-col gap-2">
@@ -66,60 +85,75 @@ function AdminUsersSection() {
       ) : error ? (
         <ErrorState message={error} />
       ) : !data || data.data.length === 0 ? (
-        <EmptyState icon={Shield} title="Aucun compte admin" />
+        <EmptyState icon={Shield} title="Aucun compte" />
       ) : (
-        <table className="w-full text-sm">
+        <Table>
           <thead>
-            <tr className="border-b border-line text-left text-xs text-ink-muted">
-              <th className="px-4 py-2.5 font-medium">Nom</th>
-              <th className="px-4 py-2.5 font-medium">E-mail</th>
-              <th className="px-4 py-2.5 font-medium">Rôle</th>
-              <th className="px-4 py-2.5 font-medium">Statut</th>
-              <th className="px-4 py-2.5 font-medium">Créé le</th>
+            <tr>
+              <Th>Nom</Th>
+              <Th>Rôle</Th>
+              <Th>Statut</Th>
+              <Th>Créé le</Th>
             </tr>
           </thead>
           <tbody>
             {data.data.map((a) => (
-              <tr key={a.id} className="border-b border-line last:border-0 hover:bg-bg/60">
-                <td className="px-4 py-2.5 font-medium text-ink-primary">{a.full_name}</td>
-                <td className="px-4 py-2.5 text-ink-secondary">{a.email}</td>
-                <td className="px-4 py-2.5 text-ink-secondary">{a.role?.name ?? "—"}</td>
-                <td className="px-4 py-2.5">
-                  <Badge tone={a.is_active ? "success" : "danger"}>{a.is_active ? "actif" : "inactif"}</Badge>
-                </td>
-                <td className="px-4 py-2.5 text-ink-secondary">{formatDate(a.created_at)}</td>
-              </tr>
+              <Tr key={a.id}>
+                <Td>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="w-9 h-9 rounded-full bg-primary-surface text-primary text-[13px] font-semibold flex items-center justify-center shrink-0"
+                      aria-hidden="true"
+                    >
+                      {initialsOf(a.full_name)}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="font-medium text-ink-primary">{a.full_name}</div>
+                      <div className="text-xs text-ink-muted truncate">{a.email}</div>
+                    </div>
+                  </div>
+                </Td>
+                <Td className="text-ink-secondary">{roleLabel(a.role?.name)}</Td>
+                <Td>
+                  <Badge tone={a.is_active ? "success" : "neutral"}>{a.is_active ? "Actif" : "Désactivé"}</Badge>
+                </Td>
+                <Td className="text-ink-secondary">{formatDate(a.created_at)}</Td>
+              </Tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       )}
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Nouveau compte admin">
+      <Modal open={open} onClose={() => setOpen(false)} title="Nouveau compte de l’équipe">
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-ink-primary">Nom complet</label>
-            <Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
+            <label className="text-sm font-medium text-ink-primary" htmlFor="admin-name">Nom complet</label>
+            <Input id="admin-name" autoComplete="off" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-ink-primary">E-mail</label>
-            <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <label className="text-sm font-medium text-ink-primary" htmlFor="admin-email">Adresse e-mail</label>
+            <Input id="admin-email" type="email" autoComplete="off" placeholder="nom@bokkoo.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-ink-primary">Mot de passe</label>
-            <Input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+            <label className="text-sm font-medium text-ink-primary" htmlFor="admin-password">Mot de passe</label>
+            <Input id="admin-password" type="password" autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-ink-primary">Rôle</label>
-            <Select value={form.role_id} onChange={(e) => setForm({ ...form, role_id: e.target.value })}>
-              <option value="">Sélectionner un rôle</option>
+            <label className="text-sm font-medium text-ink-primary" htmlFor="admin-role">Rôle</label>
+            <Select id="admin-role" className="w-full" value={form.role_id} onChange={(e) => setForm({ ...form, role_id: e.target.value })}>
+              <option value="">Choisir un rôle</option>
               {roles.data?.data.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.name}
+                  {roleLabel(r.name)}
                 </option>
               ))}
             </Select>
           </div>
-          {formError && <div className="text-sm text-danger bg-danger-surface rounded-sm px-3 py-2">{formError}</div>}
+          {formError && (
+            <div role="alert" className="text-sm text-danger bg-danger-surface rounded-sm px-3 py-2">
+              {formError}
+            </div>
+          )}
           <div className="flex justify-end gap-2 mt-1">
             <Button variant="secondary" onClick={() => setOpen(false)} disabled={busy}>
               Annuler
@@ -139,12 +173,10 @@ function RolesSection() {
 
   return (
     <Card className="overflow-hidden">
-      <div className="p-4 border-b border-line">
-        <h2 className="text-sm font-semibold text-ink-primary flex items-center gap-2">
-          <Shield size={16} /> Rôles & permissions
-        </h2>
-        <p className="text-xs text-ink-secondary mt-0.5">Lecture seule — la gestion des rôles se fait côté backend.</p>
-      </div>
+      <CardHeader
+        title="Rôles et droits"
+        description="Ce que chaque rôle peut voir et modifier. Les rôles se changent sur le serveur."
+      />
       {loading ? (
         <div className="p-4 flex flex-col gap-2">
           <Skeleton className="h-24 rounded-sm" />
@@ -154,19 +186,32 @@ function RolesSection() {
       ) : !data || data.data.length === 0 ? (
         <EmptyState icon={Shield} title="Aucun rôle" />
       ) : (
-        <div className="divide-y divide-line">
-          {data.data.map((r) => (
-            <div key={r.id} className="p-4">
-              <div className="text-sm font-medium text-ink-primary mb-1.5">{r.name}</div>
-              <div className="flex flex-wrap gap-1.5">
-                {r.permissions.map((p) => (
-                  <Badge key={p.id} tone="neutral">
-                    {p.resource}.{p.action}
-                  </Badge>
-                ))}
+        <div className="grid gap-4 p-5 md:grid-cols-3">
+          {data.data.map((r) => {
+            // Droits regroupés par rubrique : « Trajets · voir, modifier ».
+            const byResource = new Map<string, string[]>();
+            for (const p of r.permissions) byResource.set(p.resource, [...(byResource.get(p.resource) ?? []), p.action]);
+            return (
+              <div key={r.id} className="rounded-sm border border-line p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Shield size={16} className="text-primary" aria-hidden="true" />
+                  <span className="text-sm font-semibold text-ink-primary">{roleLabel(r.name)}</span>
+                </div>
+                <ul className="flex flex-col gap-1.5 text-[13px]">
+                  {[...byResource.entries()].map(([resource, actions]) => (
+                    <li key={resource} className="flex justify-between gap-3">
+                      <span className="text-ink-primary">{RESOURCE_LABELS[resource] ?? resource}</span>
+                      <span className="text-ink-muted text-right">
+                        {ACTION_ORDER.filter((a) => actions.includes(a))
+                          .map((a) => ACTION_LABELS[a])
+                          .join(", ")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </Card>
@@ -176,13 +221,13 @@ function RolesSection() {
 export function Administration() {
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold text-ink-primary">Administration</h1>
-        <p className="text-sm text-ink-secondary mt-0.5">Comptes admin, rôles et commission FOJËM.</p>
-      </div>
+      <PageHeader
+        title="Administration"
+        description="Les comptes de l’équipe, leurs droits et la commission prise sur le crédit des chauffeurs."
+      />
       <AdminUsersSection />
-      <RolesSection />
       <CommissionSettings />
+      <RolesSection />
     </div>
   );
 }

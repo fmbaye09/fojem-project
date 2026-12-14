@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Percent, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useApi } from "../../lib/useApi";
 import { apiFetch, ApiError } from "../../lib/api";
 import type { PlatformSetting } from "../../types/api";
-import { Card } from "../ui/Card";
+import { Card, CardHeader } from "../ui/Card";
+import { Table, Th, Td, Tr } from "../ui/Table";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
@@ -38,7 +39,7 @@ function pct(value: string) {
 }
 
 /**
- * Commission FOJËM prise sur le crédit des chauffeurs : un réglage par
+ * Commission Bokkoo prise sur le crédit des chauffeurs : un réglage par
  * défaut, et des zones (cercle autour d'un centre) qui le remplacent pour
  * les trajets qui y partent. La plus petite zone l'emporte.
  */
@@ -132,21 +133,17 @@ export function CommissionSettings() {
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-start justify-between gap-2 p-4 border-b border-line">
-        <div>
-          <h2 className="text-sm font-semibold text-ink-primary flex items-center gap-2">
-            <Percent size={16} /> Commission FOJËM
-          </h2>
-          <p className="text-xs text-ink-secondary mt-0.5">
-            Prise sur le crédit du chauffeur pour chaque place, quand le passager a voyagé.
-          </p>
-        </div>
-        {canEdit && (
-          <Button variant="secondary" onClick={() => open("new")}>
-            <Plus size={14} /> Ajouter une zone
-          </Button>
-        )}
-      </div>
+      <CardHeader
+        title="Commission Bokkoo"
+        description="Prise sur le crédit du chauffeur pour chaque place, quand le passager a voyagé. Une zone remplace le réglage par défaut pour les trajets qui y partent."
+        actions={
+          canEdit && (
+            <Button variant="secondary" size="sm" onClick={() => open("new")}>
+              <Plus size={14} aria-hidden="true" /> Ajouter une zone
+            </Button>
+          )
+        }
+      />
       {loading ? (
         <div className="p-4">
           <Skeleton className="h-16 rounded-sm" />
@@ -154,51 +151,49 @@ export function CommissionSettings() {
       ) : error ? (
         <ErrorState message={error} />
       ) : (
-        <table className="w-full text-sm">
+        <Table>
           <thead>
-            <tr className="border-b border-line text-left text-xs text-ink-muted">
-              <th className="px-4 py-2.5 font-medium">Zone</th>
-              <th className="px-4 py-2.5 font-medium">Taux</th>
-              <th className="px-4 py-2.5 font-medium">Par place</th>
-              {canEdit && <th className="px-4 py-2.5 font-medium text-right">Action</th>}
+            <tr>
+              <Th>Zone</Th>
+              <Th>Taux</Th>
+              <Th>Par place</Th>
+              {canEdit && <Th align="right">Action</Th>}
             </tr>
           </thead>
           <tbody>
             {(data?.data ?? []).map((s) => (
-              <tr key={s.id} className="border-b border-line last:border-0">
-                <td className="px-4 py-2.5">
+              <Tr key={s.id}>
+                <Td>
                   <div className="font-medium text-ink-primary flex items-center gap-2">
                     {s.zone_name}
                     {s.is_default && <Badge tone="neutral">Partout ailleurs</Badge>}
                   </div>
                   {!s.is_default && s.radius_km !== null && (
-                    <div className="text-xs text-ink-muted">
-                      {s.radius_km} km autour de {s.center_lat}, {s.center_lng}
-                    </div>
+                    <div className="text-xs text-ink-muted mt-0.5">Rayon de {s.radius_km} km autour du centre</div>
                   )}
-                </td>
-                <td className="px-4 py-2.5 text-ink-secondary tabular-nums">{pct(s.commission_pct)}</td>
-                <td className="px-4 py-2.5 text-ink-secondary tabular-nums">
+                </Td>
+                <Td className="text-ink-primary tabular">{pct(s.commission_pct)}</Td>
+                <Td className="text-ink-secondary tabular">
                   {formatXof(s.commission_min)} à {formatXof(s.commission_max)}
-                </td>
+                </Td>
                 {canEdit && (
-                  <td className="px-4 py-2.5 text-right">
+                  <Td align="right">
                     <div className="flex justify-end gap-2">
-                      <Button variant="secondary" onClick={() => open(s)}>
+                      <Button variant="secondary" size="sm" onClick={() => open(s)}>
                         Modifier
                       </Button>
                       {!s.is_default && (
-                        <Button variant="danger" onClick={() => setToDelete(s)}>
+                        <Button variant="ghost" size="sm" className="!text-danger" onClick={() => setToDelete(s)}>
                           Supprimer
                         </Button>
                       )}
                     </div>
-                  </td>
+                  </Td>
                 )}
-              </tr>
+              </Tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       )}
 
       <Modal

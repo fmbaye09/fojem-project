@@ -150,6 +150,10 @@ export interface OverviewResponse {
   completed_transactions_last_30_days: { date: string; total: string }[];
   sos_alerts_open: number;
   disputes_open: number;
+  /** Demandes de retrait à payer (absent d'un ancien backend). */
+  payout_requests_pending?: number;
+  /** Pièces d'identité de passagers à examiner (absent d'un ancien backend). */
+  identities_pending?: number;
 }
 
 export interface TimeseriesResponse {

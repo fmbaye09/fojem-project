@@ -45,14 +45,14 @@ export function Simulator() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-ink-primary flex items-center gap-2">
-            <FlaskConical size={20} className="text-primary" /> Simulateur
-            <Badge tone="primary">backend local</Badge>
+          <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.01em] text-ink-primary flex items-center gap-2.5">
+            <FlaskConical size={22} className="text-primary" aria-hidden="true" /> Simulateur
+            <Badge tone="primary">serveur local</Badge>
           </h1>
-          <p className="text-sm text-ink-secondary mt-0.5 max-w-3xl">
+          <p className="text-sm text-ink-secondary mt-1 max-w-3xl">
             {scenario
               ? scenario.label
               : "Jouez un trajet avec un chauffeur et des passagers simulés. Ils passent par l'API des applis : règles, heures de passage et notifications sont les vraies."}

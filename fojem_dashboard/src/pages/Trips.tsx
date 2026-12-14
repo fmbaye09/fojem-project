@@ -1,13 +1,17 @@
-import { useEffect, useState } from "react";
-import { Route as RouteIcon, ArrowRight, Users, Luggage, Car, MapPin } from "lucide-react";
+import { useState } from "react";
+import { useDebounced } from "../lib/useDebounced";
+import { Route as RouteIcon, ArrowRight, Users, Luggage, Car, MapPin, ChevronRight } from "lucide-react";
 import { useApi } from "../lib/useApi";
 import { apiFetch, ApiError } from "../lib/api";
-import type { AdminTrip, AdminTripDetail, Paginated } from "../types/api";
+import type { AdminTrip, AdminTripDetail, Paginated, TripStatus } from "../types/api";
 import { Card } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
-import { Select } from "../components/ui/Select";
+import { PageHeader } from "../components/ui/PageHeader";
+import { SearchInput } from "../components/ui/SearchInput";
+import { FilterChips, type FilterChip } from "../components/ui/FilterChips";
+import { Table, Th, Td, Tr } from "../components/ui/Table";
 import { Skeleton } from "../components/ui/Skeleton";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
@@ -20,19 +24,12 @@ import {
   BOOKING_STATUS_TONE,
   CLOSED_BY_LABEL,
   TRIP_STATUS_LABEL,
+  TRIP_STATUS_PLURAL,
   TRIP_STATUS_TONE,
   isTripCancellable,
 } from "../components/trips/tripLabels";
 
-/** Valeur recopiée après une pause de frappe, pour ne pas requêter à chaque touche. */
-function useDebounced<T>(value: T, delayMs = 350): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(id);
-  }, [value, delayMs]);
-  return debounced;
-}
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 
 /** Date de départ affichée : horaire prévu, ou création pour un départ immédiat. */
 function departureLabel(trip: AdminTrip): string {
@@ -237,7 +234,7 @@ function TripDetailModal({
             <div className="border-t border-line pt-4">
               {!confirming ? (
                 <div className="flex justify-end">
-                  <Button variant="secondary" className="text-danger" onClick={() => setConfirming(true)}>
+                  <Button variant="secondary" className="!text-danger" onClick={() => setConfirming(true)}>
                     Annuler ce trajet
                   </Button>
                 </div>
@@ -245,7 +242,7 @@ function TripDetailModal({
                 <div className="flex flex-col gap-3">
                   <p className="text-sm text-ink-secondary">
                     {activeBookings > 0
-                      ? `${activeBookings} réservation(s) en cours seront annulées et les passagers prévenus.`
+                      ? `${plural(activeBookings, "réservation en cours sera annulée", "réservations en cours seront annulées")} et les passagers prévenus.`
                       : "Aucune réservation en cours sur ce trajet."}{" "}
                     Le motif est conservé dans le journal d'audit.
                   </p>
@@ -253,7 +250,8 @@ function TripDetailModal({
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     placeholder="Motif de l'annulation (obligatoire)"
-                    className="w-full h-20 px-2.5 py-1.5 rounded-sm border border-line text-sm outline-none focus:border-primary"
+                    aria-label="Motif de l'annulation"
+                    className="w-full h-20 px-3.5 py-2 rounded-sm border border-line text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                   />
                   {actionError && (
                     <div className="text-sm text-danger bg-danger-surface rounded-sm px-3 py-2">{actionError}</div>
@@ -262,7 +260,7 @@ function TripDetailModal({
                     <Button variant="secondary" onClick={() => setConfirming(false)} disabled={busy}>
                       Retour
                     </Button>
-                    <Button onClick={cancelTrip} disabled={busy || reason.trim().length < 3}>
+                    <Button variant="danger" onClick={cancelTrip} disabled={busy || reason.trim().length < 3}>
                       Confirmer l'annulation
                     </Button>
                   </div>
@@ -276,8 +274,10 @@ function TripDetailModal({
   );
 }
 
+type StatusFilter = "" | TripStatus;
+
 export function Trips() {
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState<StatusFilter>("");
   const [searchInput, setSearchInput] = useState("");
   const search = useDebounced(searchInput.trim());
   const [dateFrom, setDateFrom] = useState("");
@@ -300,57 +300,65 @@ export function Trips() {
   );
 
   const hasFilters = !!(status || search || dateFrom || dateTo);
+  const statusOptions: FilterChip<StatusFilter>[] = [
+    { id: "", label: "Tous" },
+    ...(Object.keys(TRIP_STATUS_LABEL) as TripStatus[]).map((s) => ({ id: s, label: TRIP_STATUS_PLURAL[s] })),
+  ];
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold text-ink-primary">Trajets</h1>
-        <p className="text-sm text-ink-secondary mt-0.5">
-          Tous les trajets publiés, leurs passagers, et l'annulation en cas de problème.
-        </p>
-      </div>
+      <PageHeader
+        title="Trajets"
+        description="Tous les trajets publiés et leurs passagers. Ouvrez un trajet pour voir le détail ou l’annuler en cas de problème."
+      />
 
       <Card className="overflow-hidden">
-        <div className="flex flex-wrap items-end gap-2 p-4 border-b border-line">
-          <Input
-            value={searchInput}
-            onChange={(e) => { setPage(1); setSearchInput(e.target.value); }}
-            placeholder="Ville, chauffeur ou téléphone"
-            className="w-full sm:w-64"
+        <div className="flex flex-col gap-3 px-5 py-4 border-b border-line">
+          <div className="flex flex-wrap items-center gap-2">
+            <SearchInput
+              value={searchInput}
+              onChange={(e) => { setPage(1); setSearchInput(e.target.value); }}
+              onClear={() => { setPage(1); setSearchInput(""); }}
+              placeholder="Ville, chauffeur ou téléphone"
+              aria-label="Rechercher un trajet"
+            />
+            <div className="flex items-center gap-2 text-[13px] text-ink-secondary w-full sm:w-auto">
+              <label className="flex items-center gap-2 flex-1 sm:flex-none min-w-0">
+                Du
+                <Input type="date" value={dateFrom} onChange={(e) => { setPage(1); setDateFrom(e.target.value); }} className="w-full sm:w-[150px] min-w-0" />
+              </label>
+              <label className="flex items-center gap-2 flex-1 sm:flex-none min-w-0">
+                au
+                <Input type="date" value={dateTo} onChange={(e) => { setPage(1); setDateTo(e.target.value); }} className="w-full sm:w-[150px] min-w-0" />
+              </label>
+            </div>
+            {hasFilters && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setStatus("");
+                  setSearchInput("");
+                  setDateFrom("");
+                  setDateTo("");
+                  setPage(1);
+                }}
+              >
+                Effacer les filtres
+              </Button>
+            )}
+          </div>
+          <FilterChips
+            label="Statut du trajet"
+            options={statusOptions}
+            value={status}
+            onChange={(v) => { setPage(1); setStatus(v); }}
           />
-          <Select value={status} onChange={(e) => { setPage(1); setStatus(e.target.value); }}>
-            <option value="">Tous les statuts</option>
-            {(Object.keys(TRIP_STATUS_LABEL) as (keyof typeof TRIP_STATUS_LABEL)[]).map((s) => (
-              <option key={s} value={s}>{TRIP_STATUS_LABEL[s]}</option>
-            ))}
-          </Select>
-          <label className="flex flex-col text-xs text-ink-muted gap-1">
-            Du
-            <Input type="date" value={dateFrom} onChange={(e) => { setPage(1); setDateFrom(e.target.value); }} />
-          </label>
-          <label className="flex flex-col text-xs text-ink-muted gap-1">
-            Au
-            <Input type="date" value={dateTo} onChange={(e) => { setPage(1); setDateTo(e.target.value); }} />
-          </label>
-          {hasFilters && (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setStatus("");
-                setSearchInput("");
-                setDateFrom("");
-                setDateTo("");
-                setPage(1);
-              }}
-            >
-              Effacer les filtres
-            </Button>
-          )}
         </div>
 
-        {loading ? (
-          <div className="p-4 flex flex-col gap-2">
-            {Array.from({ length: 5 }).map((_, i) => (
+        {loading && !data ? (
+          <div className="p-5 flex flex-col gap-2">
+            {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-14 rounded-sm" />
             ))}
           </div>
@@ -360,57 +368,59 @@ export function Trips() {
           <EmptyState
             icon={RouteIcon}
             title="Aucun trajet"
-            description={hasFilters ? "Aucun trajet ne correspond à ces filtres." : "Aucun trajet n'a encore été publié."}
+            description={hasFilters ? "Aucun trajet ne correspond à ces filtres." : "Aucun trajet n’a encore été publié."}
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-xs text-ink-muted border-b border-line">
-                  <th className="px-4 py-2.5 font-medium">Trajet</th>
-                  <th className="px-4 py-2.5 font-medium">Chauffeur</th>
-                  <th className="px-4 py-2.5 font-medium">Places</th>
-                  <th className="px-4 py-2.5 font-medium">Prix</th>
-                  <th className="px-4 py-2.5 font-medium">Statut</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.data.map((trip) => (
-                  <tr
-                    key={trip.id}
-                    onClick={() => setSelectedId(trip.id)}
-                    className="border-b border-line last:border-0 hover:bg-line/20 cursor-pointer"
-                  >
-                    <td className="px-4 py-3">
-                      <div className="text-ink-primary font-medium">{routeLabel(trip)}</div>
-                      <div className="text-xs text-ink-muted">{departureLabel(trip)}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="text-ink-primary">{trip.driver?.full_name ?? "—"}</div>
-                      {trip.vehicle && (
-                        <div className="text-xs text-ink-muted flex items-center gap-1">
-                          <Car size={12} /> {trip.vehicle.plate_number}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-ink-secondary whitespace-nowrap">
-                      {trip.confirmed_bookings_count} réservée(s) · {trip.seats_available} libre(s)
-                      {trip.pending_bookings_count > 0 && (
-                        <div className="text-xs text-primary">{trip.pending_bookings_count} demande(s) en attente</div>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-ink-secondary whitespace-nowrap">{formatXof(trip.price_per_seat)}</td>
-                    <td className="px-4 py-3">
-                      <Badge tone={TRIP_STATUS_TONE[trip.status]}>{TRIP_STATUS_LABEL[trip.status]}</Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table>
+            <thead>
+              <tr>
+                <Th>Trajet</Th>
+                <Th>Chauffeur</Th>
+                <Th>Places</Th>
+                <Th align="right">Prix par place</Th>
+                <Th>Statut</Th>
+                <Th className="w-10" aria-label="Ouvrir" />
+              </tr>
+            </thead>
+            <tbody>
+              {data.data.map((trip) => (
+                <Tr key={trip.id} onClick={() => setSelectedId(trip.id)} aria-label={`Ouvrir le trajet ${trip.origin_name ?? ""} vers ${trip.destination_name ?? ""}`}>
+                  <Td>
+                    <div className="text-ink-primary font-medium">{routeLabel(trip)}</div>
+                    <div className="text-xs text-ink-muted mt-0.5">{departureLabel(trip)}</div>
+                  </Td>
+                  <Td className="whitespace-nowrap">
+                    <div className="text-ink-primary">{trip.driver?.full_name ?? "—"}</div>
+                    {trip.vehicle && (
+                      <div className="text-xs text-ink-muted flex items-center gap-1 mt-0.5">
+                        <Car size={12} aria-hidden="true" /> {trip.vehicle.plate_number}
+                      </div>
+                    )}
+                  </Td>
+                  <Td className="text-ink-secondary whitespace-nowrap">
+                    <span className="tabular">
+                      {plural(trip.confirmed_bookings_count, "réservée", "réservées")} · {plural(trip.seats_available, "libre", "libres")}
+                    </span>
+                    {trip.pending_bookings_count > 0 && (
+                      <div className="text-xs text-warning font-medium mt-0.5">
+                        {plural(trip.pending_bookings_count, "demande en attente", "demandes en attente")}
+                      </div>
+                    )}
+                  </Td>
+                  <Td align="right" className="text-ink-primary tabular whitespace-nowrap">{formatXof(trip.price_per_seat)}</Td>
+                  <Td>
+                    <Badge tone={TRIP_STATUS_TONE[trip.status]}>{TRIP_STATUS_LABEL[trip.status]}</Badge>
+                  </Td>
+                  <Td className="text-ink-muted">
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </Td>
+                </Tr>
+              ))}
+            </tbody>
+          </Table>
         )}
         {data && (
-          <div className="px-4 pb-3">
+          <div className="px-5 pb-4">
             <Pagination page={data.current_page} lastPage={data.last_page} total={data.total} onChange={setPage} />
           </div>
         )}

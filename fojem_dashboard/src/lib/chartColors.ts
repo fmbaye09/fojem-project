@@ -1,30 +1,25 @@
-// Palette catégorielle pour les répartitions par statut/catégorie (3 à 6
-// classes). Validée avec le validateur du skill dataviz :
+// Palette catégorielle Bokkoo pour les répartitions par statut ou catégorie
+// (3 à 6 classes). Validée avec le validateur du skill dataviz :
 //
 //   node scripts/validate_palette.js \
-//     "#EA671A,#3D6FA8,#1baf7a,#eda100,#e87ba4,#4a3aa7" --mode light
+//     "#4B47C6,#f47230,#00b894,#f2a600,#ee7fac,#008a17" --mode light
 //
-// -> PASS sur les bandes de luminosité, le plancher de chroma, la
-// séparation CVD (protan/deutan/tritan, paire adjacente la plus faible
-// ΔE 9.1) et le plancher vision normale (ΔE 19.6). Le contraste sur le fond
-// clair est en WARN pour 3 des 6 teintes (#1baf7a, #eda100, #e87ba4) —
-// c'est légal uniquement si chaque graphique qui les utilise affiche aussi
-// des étiquettes de valeur directes (jamais la couleur seule) : tous les
-// graphiques de ce fichier le font. Pas de mode sombre : le dashboard n'en
-// a pas (voir tailwind.config.js / absence de classes `dark:`), donc pas de
-// second run de validation nécessaire.
+// -> PASS : bande de luminosité, plancher de chroma, séparation daltonisme
+// (paire adjacente la plus faible ΔE 11,8) et vision normale (ΔE 20,5).
+// Le contraste sur fond blanc est en WARN pour 4 teintes (orange, aqua,
+// jaune, magenta) : c'est permis seulement parce que chaque graphique qui
+// les utilise affiche une étiquette de valeur directe sur chaque barre
+// (jamais la couleur seule). Pas de mode sombre dans le dashboard.
 //
-// Slots 1 et 2 réutilisent les deux couleurs de série déjà validées lors de
-// la première passe (primary orange, chart.secondary marine) — jamais de
-// nouvelle teinte de marque introduite ici, seulement des compléments pour
-// aller au-delà de 2 séries.
+// Le premier créneau est l'indigo « graphique » de Bokkoo (CHART.series),
+// les suivants sont les teintes de référence du skill.
 export const CATEGORICAL_COLORS = [
-  "#EA671A", // 1 — orange FOJËM (primary)
-  "#3D6FA8", // 2 — marine désaturé (chart.secondary)
-  "#1BAF7A", // 3 — aqua
-  "#EDA100", // 4 — jaune
-  "#E87BA4", // 5 — magenta
-  "#4A3AA7", // 6 — violet
+  "#4B47C6", // 1 — indigo Bokkoo (graphiques)
+  "#F47230", // 2 — orange
+  "#00B894", // 3 — aqua
+  "#F2A600", // 4 — jaune
+  "#EE7FAC", // 5 — magenta
+  "#008A17", // 6 — vert
 ] as const;
 
 /**

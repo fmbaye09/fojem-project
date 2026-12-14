@@ -1,67 +1,61 @@
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ChartTooltip } from "./ChartTooltip";
+import { CHART } from "../../lib/theme";
+import { longDay, shortDay, type DailyPoint } from "../../lib/series";
 
-export interface TimeseriesPoint {
-  date: string;
-  value: number;
-}
+export type TimeseriesPoint = DailyPoint;
 
 /**
- * Courbe d'évolution "soft", une seule série. Trajets/jour et revenu/jour ont
- * des échelles totalement différentes (unités et ordres de grandeur) : les
- * combiner sur un même axe, ou ajouter un second axe, déformerait l'une des
- * deux courbes (anti-pattern classique) — donc deux petits graphiques
- * honnêtes plutôt qu'un seul trompeur. Axe Y toujours ancré à 0.
+ * Colonnes par jour, une seule série. Des comptes journaliers sont des
+ * quantités discrètes : une colonne par jour se lit mieux qu'une courbe
+ * lissée, et un jour à zéro reste visible comme tel. Trajets et montants ont
+ * des échelles différentes : chacun son graphique, jamais deux axes Y. Axe Y
+ * toujours ancré à 0.
  */
 export function TimeseriesChart({
   data,
-  color,
+  color = CHART.series,
   name,
   valueFormatter,
+  tooltipFormatter,
+  height = 220,
 }: {
-  data: TimeseriesPoint[];
-  color: string;
+  data: DailyPoint[];
+  color?: string;
   name: string;
+  /** Graduations de l'axe Y. */
   valueFormatter?: (v: number) => string;
+  /** Valeur complète dans l'infobulle. */
+  tooltipFormatter?: (v: number) => string;
+  height?: number;
 }) {
-  const gradientId = `fill-${name.replace(/\s+/g, "-")}`;
   return (
-    <ResponsiveContainer width="100%" height={200}>
-      <AreaChart data={data} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity={0.12} />
-            <stop offset="100%" stopColor={color} stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <CartesianGrid vertical={false} stroke="#E8E6E0" />
+    <ResponsiveContainer width="100%" height={height}>
+      <BarChart data={data} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap="22%">
+        <CartesianGrid vertical={false} stroke={CHART.grid} />
         <XAxis
           dataKey="date"
-          tick={{ fontSize: 11, fill: "#A0A09A" }}
-          axisLine={{ stroke: "#E8E6E0" }}
+          tickFormatter={shortDay}
+          tick={{ fontSize: 12, fill: CHART.axis }}
+          axisLine={{ stroke: CHART.grid }}
           tickLine={false}
-          minTickGap={24}
+          minTickGap={28}
         />
         <YAxis
-          tick={{ fontSize: 11, fill: "#A0A09A" }}
+          tick={{ fontSize: 12, fill: CHART.axis }}
           axisLine={false}
           tickLine={false}
-          width={40}
+          width={44}
+          allowDecimals={false}
           domain={[0, "auto"]}
           tickFormatter={valueFormatter}
         />
-        <Tooltip content={<ChartTooltip />} />
-        <Area
-          type="monotone"
-          dataKey="value"
-          name={name}
-          stroke={color}
-          strokeWidth={2}
-          fill={`url(#${gradientId})`}
-          dot={false}
-          activeDot={{ r: 4, strokeWidth: 2, stroke: "#FFFFFF" }}
+        <Tooltip
+          cursor={{ fill: "#E6E5F3", opacity: 0.6 }}
+          content={<ChartTooltip labelFormatter={longDay} valueFormatter={tooltipFormatter ?? valueFormatter} />}
         />
-      </AreaChart>
+        <Bar dataKey="value" name={name} fill={color} radius={[4, 4, 0, 0]} maxBarSize={22} isAnimationActive={false} />
+      </BarChart>
     </ResponsiveContainer>
   );
 }

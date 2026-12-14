@@ -1,57 +1,20 @@
-import { useState } from "react";
-import { LogOut, ChevronDown } from "lucide-react";
-import { useAuthStore } from "../../store/useAuthStore";
+import { Menu } from "lucide-react";
+import { Wordmark } from "../brand/Brand";
 
-const ROLE_LABELS: Record<string, string> = {
-  super_admin: "Super administrateur",
-  support: "Support",
-  finance: "Finance",
-};
-
-export function Topbar() {
-  const admin = useAuthStore((s) => s.admin);
-  const logout = useAuthStore((s) => s.logout);
-  const [open, setOpen] = useState(false);
-
-  if (!admin) return null;
-  const roleName = admin.role?.name ?? "";
-
+/** Barre du haut des petits écrans : ouvre le menu latéral en tiroir. */
+export function Topbar({ onMenu }: { onMenu: () => void }) {
   return (
-    <header className="h-16 border-b border-line bg-surface flex items-center justify-between px-6 shrink-0">
-      <div className="flex items-center gap-2 text-xs">
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
-        </span>
-        <span className="font-medium text-ink-secondary">En direct</span>
-        <span className="text-ink-muted hidden sm:inline">· Actualisation auto active (15s)</span>
-      </div>
-      <div className="relative">
-        <button
-          onClick={() => setOpen((v) => !v)}
-          className="flex items-center gap-2.5 h-9 pl-2 pr-2.5 rounded-sm hover:bg-bg transition-colors"
-        >
-          <div className="w-7 h-7 rounded-full bg-primary-surface text-primary flex items-center justify-center text-xs font-semibold">
-            {admin.full_name.slice(0, 1).toUpperCase()}
-          </div>
-          <div className="text-left leading-tight">
-            <div className="text-sm font-medium text-ink-primary">{admin.full_name}</div>
-            <div className="text-[11px] text-ink-muted">{ROLE_LABELS[roleName] ?? roleName}</div>
-          </div>
-          <ChevronDown size={14} className="text-ink-muted" />
-        </button>
-        {open && (
-          <div className="absolute right-0 mt-1 w-44 bg-surface border border-line rounded-sm shadow-card py-1 z-30">
-            <button
-              onClick={logout}
-              className="w-full flex items-center gap-2 px-3 h-9 text-sm text-danger hover:bg-danger-surface transition-colors"
-            >
-              <LogOut size={15} />
-              Se déconnecter
-            </button>
-          </div>
-        )}
-      </div>
+    <header className="lg:hidden sticky top-0 z-20 h-14 bg-primary flex items-center gap-3 px-3 shrink-0">
+      <button
+        type="button"
+        onClick={onMenu}
+        aria-label="Ouvrir le menu"
+        className="w-10 h-10 rounded-sm flex items-center justify-center text-white hover:bg-white/10"
+      >
+        <Menu size={20} />
+      </button>
+      <Wordmark height={18} tone="light" />
+      <span className="text-[12px] font-medium text-white/65 mt-0.5">Admin</span>
     </header>
   );
 }

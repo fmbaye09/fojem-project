@@ -34,11 +34,19 @@ export const useAuthStore = create<AuthState>()(
 
       login: async (email, password) => {
         set({ error: null });
-        const res = await fetch(`${API_BASE_URL}/api/admin/auth/login`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({ email, password }),
-        });
+        let res: Response;
+        try {
+          res = await fetch(`${API_BASE_URL}/api/admin/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+        } catch {
+          // fetch ne lève qu'en cas de réseau : serveur arrêté, hors ligne.
+          const message = "Impossible de joindre le serveur Bokkoo. Vérifiez votre connexion puis réessayez.";
+          set({ error: message });
+          throw new Error(message);
+        }
         const payload = await res.json().catch(() => undefined);
         if (!res.ok) {
           const message =

@@ -4,14 +4,16 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { LatLng } from "../types";
 
-// Couleurs des marqueurs Leaflet (HTML brut) : mêmes valeurs que les tokens
-// Tailwind primary / success / ink / line.
+import { COLORS as THEME } from "../../lib/theme";
+import { personMarker } from "../../components/map/markers";
+
+// Couleurs des marqueurs Leaflet (HTML brut), tirées de l'identité Bokkoo.
 const COLORS = {
-  primary: "#EA671A",
-  success: "#32963C",
-  ink: "#0B2A47",
-  muted: "#A0A09A",
-  amber: "#D97706",
+  primary: THEME.brand,
+  success: THEME.success,
+  ink: THEME.ink,
+  muted: THEME.inkMuted,
+  amber: THEME.warning,
 };
 
 export type MapStopState = "passed" | "next" | "upcoming";
@@ -64,7 +66,7 @@ function stopIcon(state: MapStopState, index: number): L.DivIcon {
   const bg = state === "passed" ? COLORS.success : state === "next" ? COLORS.primary : COLORS.ink;
   return badgeIcon(
     `stop-${state}-${index}`,
-    `<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:${bg};color:#fff;font:700 12px Inter,sans-serif;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.28)">${index + 1}</div>`,
+    `<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:${bg};color:#fff;font:700 12px Outfit,system-ui,sans-serif;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(21,20,44,.28)">${index + 1}</div>`,
     26,
   );
 }
@@ -73,7 +75,7 @@ function driverIcon(heading: number): L.DivIcon {
   const h = Math.round(heading / 5) * 5;
   return badgeIcon(
     `driver-${h}`,
-    `<div style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9999px;background:${COLORS.primary};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)"><div style="transform:rotate(${h}deg);color:#fff;font-size:15px;line-height:1">▲</div></div>`,
+    `<div style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9999px;background:${COLORS.primary};border:3px solid #fff;box-shadow:0 2px 8px rgba(21,20,44,.35)"><div style="transform:rotate(${h}deg);color:${THEME.citron};font-size:15px;line-height:1">▲</div></div>`,
     34,
   );
 }
@@ -81,21 +83,17 @@ function driverIcon(heading: number): L.DivIcon {
 const serverIcon = () =>
   badgeIcon(
     "server",
-    `<div style="width:14px;height:14px;border-radius:9999px;background:${COLORS.muted};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></div>`,
+    `<div style="width:14px;height:14px;border-radius:9999px;background:${COLORS.muted};border:2px solid #fff;box-shadow:0 1px 4px rgba(21,20,44,.3)"></div>`,
     14,
   );
 
-const personIcon = () =>
-  badgeIcon(
-    "person",
-    `<div style="display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:9999px;background:${COLORS.success};color:#fff;font-size:12px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)">●</div>`,
-    22,
-  );
+let personCached: L.DivIcon | null = null;
+const personIcon = () => (personCached ??= personMarker(COLORS.success));
 
 const proposalIcon = (draft: boolean) =>
   badgeIcon(
     draft ? "draft" : "proposal",
-    `<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:${COLORS.amber};color:#fff;font:700 16px Inter,sans-serif;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3);${draft ? "outline:3px solid rgba(217,119,6,.35);" : ""}">+</div>`,
+    `<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:${COLORS.amber};color:#fff;font:700 16px Outfit,system-ui,sans-serif;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(21,20,44,.3);${draft ? "outline:3px solid rgba(181,71,8,.35);" : ""}">+</div>`,
     26,
   );
 
