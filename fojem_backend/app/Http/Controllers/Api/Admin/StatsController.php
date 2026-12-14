@@ -22,7 +22,12 @@ use Illuminate\Support\Facades\DB;
  */
 class StatsController extends Controller
 {
-    /** Trips, bookings and completed-transaction revenue, grouped by day. */
+    /**
+     * Trips, bookings and platform revenue, grouped by day. Revenue is the
+     * commission actually taken from drivers' credit (type `commission`):
+     * recharges, holds, releases and bonuses move drivers' own money and
+     * are not Bokkoo's income.
+     */
     public function timeseries(Request $request)
     {
         [$from, $to] = $this->resolveRange($request);
@@ -40,6 +45,7 @@ class StatsController extends Controller
             ->pluck('total', 'day');
 
         $revenue = Transaction::where('status', Transaction::STATUS_COMPLETED)
+            ->where('type', Transaction::TYPE_COMMISSION)
             ->whereBetween('created_at', [$from, $to])
             ->select(DB::raw('DATE(created_at) as day'), DB::raw('SUM(amount) as total'))
             ->groupBy(DB::raw('DATE(created_at)'))

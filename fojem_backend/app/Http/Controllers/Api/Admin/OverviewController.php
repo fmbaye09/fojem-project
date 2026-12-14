@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Dispute;
 use App\Models\Driver;
+use App\Models\PayoutRequest;
 use App\Models\SosAlert;
 use App\Models\Transaction;
 use App\Models\Trip;
@@ -70,6 +71,10 @@ class OverviewController extends Controller
             'completed_transactions_last_30_days' => $revenueByDay,
             'sos_alerts_open' => SosAlert::whereIn('status', [SosAlert::STATUS_OPEN, SosAlert::STATUS_IN_PROGRESS])->count(),
             'disputes_open' => Dispute::whereIn('status', [Dispute::STATUS_OPEN, Dispute::STATUS_INVESTIGATING])->count(),
+            // Work waiting for an admin: withdrawal requests to pay and
+            // passenger ID documents to review.
+            'payout_requests_pending' => PayoutRequest::where('status', 'pending')->count(),
+            'identities_pending' => User::where('identity_status', 'pending')->count(),
         ]);
     }
 

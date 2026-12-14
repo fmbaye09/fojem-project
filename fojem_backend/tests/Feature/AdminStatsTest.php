@@ -6,6 +6,7 @@ use App\Models\AdminRole;
 use App\Models\AdminUser;
 use App\Models\Booking;
 use App\Models\Driver;
+use App\Models\PayoutRequest;
 use App\Models\Transaction;
 use App\Models\Trip;
 use App\Models\User;
@@ -114,6 +115,62 @@ class AdminStatsTest extends TestCase
         $today = now()->toDateString();
         $response->assertJsonPath("new_passengers_per_day.$today", 1);
         $response->assertJsonPath("new_drivers_per_day.$today", 1);
+    }
+
+    public function test_revenue_timeseries_counts_only_commissions(): void
+    {
+        $admin = $this->makeAdmin();
+        Sanctum::actingAs($admin, ['admin'], 'admin');
+
+        [$driver] = $this->makeDriverWithVehicleAndTrip();
+        $wallet = Wallet::where('user_id', $driver->user_id)->firstOrFail();
+
+        foreach ([['commission', 375], ['recharge', 5000], ['commission_hold', 375], ['bonus', 5000]] as [$type, $amount]) {
+            Transaction::create([
+                'wallet_id' => $wallet->id,
+                'type' => $type,
+                'amount' => $amount,
+                'payment_method' => 'wallet',
+                'idempotency_key' => "test-$type-".uniqid(),
+                'status' => 'completed',
+            ]);
+        }
+
+        $response = $this->getJson('/api/admin/stats/timeseries');
+
+        $response->assertOk();
+        $today = now()->toDateString();
+        $this->assertEquals(375.0, (float) $response->json("revenue_per_day.$today"));
+    }
+
+    public function test_overview_counts_pending_payouts_and_identities(): void
+    {
+        $admin = $this->makeAdmin();
+        Sanctum::actingAs($admin, ['admin'], 'admin');
+
+        [$driver] = $this->makeDriverWithVehicleAndTrip();
+        PayoutRequest::create([
+            'driver_id' => $driver->id,
+            'amount' => 2000,
+            'destination' => 'wave',
+            'destination_ref' => '+221770000000',
+            'status' => 'pending',
+        ]);
+        PayoutRequest::create([
+            'driver_id' => $driver->id,
+            'amount' => 3000,
+            'destination' => 'wave',
+            'destination_ref' => '+221770000000',
+            'status' => 'processed',
+        ]);
+        User::factory()->create(['identity_status' => 'pending']);
+        User::factory()->create(['identity_status' => 'approved']);
+
+        $response = $this->getJson('/api/admin/overview');
+
+        $response->assertOk();
+        $response->assertJsonPath('payout_requests_pending', 1);
+        $response->assertJsonPath('identities_pending', 1);
     }
 
     public function test_stats_endpoints_require_an_active_admin_token(): void
